@@ -1,0 +1,11 @@
+Loop: fixed 60 Hz; `WorkShift` caps dt at 1/30 s. The manager is a 26-px square moved by `RoomMap.Move`, one axis at a time (slides along walls), speed 250 px/s, normalized diagonals. Leaving the room pixels through a door switches `WorkShift.Room` and re-enters from the opposite side.
+
+Infinite building: nothing is stored but a cache; a room is a pure function of (seed, address, epoch). `Noise.Hash(seed, a, b, c, d)` is a multiply/xor-shift mix; d separates questions (1 interior, 2 landmark, 3 way home, 4 and 5 door axis, 6 and 7 sign). `RoomGenerator` picks a style (Empty, Pillars, Partitions, Cubicles, Clutter), clears rows 6-9 and columns 14-17 so all doors connect, adds outer walls with 4-cell doors, and flood-fills from the center turning unreachable floor into wall.
+
+`Corridors`: `WayHome(room)` is one always-open door leading one room closer to (0,0), chosen without the epoch, forming a spanning tree; other doors open with `ShortcutChance` (0.45), always asked from the western or northern room so both sides agree; the storeroom has four open doors. Signs point at `WayHome` with probability `SignReliability`, else at a random open door. `Shift(watched)` pins rooms with somebody inside, increments the epoch and clears the cache. Pinned rooms (tape or watched) keep their epoch; a door uses the minimum epoch of its two rooms, which is stable because pins only get newer. Way home and landmark ignore the epoch. Loose objects in new walls move to `NearestFree`.
+
+Paths: `RoomPaths.NextStep` is a breadth-first search from the goal over 512 cells, repeated at each cell center.
+
+Entities (`EntityCatalog`; speed/loaded, work seconds, deeds): Borrower 150/165, 3, 1, hides the object 1 or 2 rooms away and drops crumbs every 70 px that last 45 s; Rearranger 135, 2.5, 2, moves objects to another shelf; Gnawer 110, 5, 3, damages objects. `EntityCrew` runs the state machine Approaching, Working, Moving, Leaving, Hiding, Stunned, Gone in every room, visible or not. A stamp (radius 95, same room) or a touch (34 px, only while it carries something) makes it drop the object on the floor and leave.
+
+Blackout: visual only; `Renderer.DrawDarkness` erases light spots from a dark overlay (170 px around the manager, 26 px around objects, 20 px on entity eyes).
