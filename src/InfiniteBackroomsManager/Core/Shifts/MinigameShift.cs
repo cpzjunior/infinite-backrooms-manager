@@ -441,6 +441,9 @@ public sealed class MinigameShift
     /// <summary>True if the third warning ended the shift.</summary>
     public bool IsFired => Warnings >= MaxWarnings;
 
+    /// <summary>True if a finished shift deserves approval: not fired, and at least one minigame won.</summary>
+    public bool IsPassed => !IsFired && Wins > 0;
+
     /// <summary>Stars of a finished shift: 3 without warnings, 2 with one, 1 with two and 0 when fired.</summary>
     public int Stars => ShiftCatalog.StarsPerShift - Math.Min(Warnings, MaxWarnings);
 

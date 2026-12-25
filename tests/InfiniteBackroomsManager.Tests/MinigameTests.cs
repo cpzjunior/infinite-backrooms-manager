@@ -99,6 +99,18 @@ public class MinigameTests
         Assert.False(shift.IsFired);
     }
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public void A_shift_without_a_single_win_is_not_approved(bool isWon, bool isPassed)
+    {
+        var shift = Shift(MinigameId.Fire);
+        PlayUntilNext(shift, isWon);
+
+        Assert.False(shift.IsFired);
+        Assert.Equal(isPassed, shift.IsPassed);
+    }
+
     [Fact]
     public void Standing_still_never_wins()
     {

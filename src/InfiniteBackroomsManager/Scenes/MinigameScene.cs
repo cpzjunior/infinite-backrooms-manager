@@ -218,7 +218,7 @@ public sealed class MinigameScene : Scene
                     break;
                 case MinigamePhase.Finished:
                     CloseShift();
-                    Services.Audio.Play(_shift.IsFired ? SoundCue.Complaint : SoundCue.Star);
+                    Services.Audio.Play(_shift.IsPassed ? SoundCue.Star : SoundCue.Complaint);
                     break;
             }
         }
@@ -485,8 +485,8 @@ public sealed class MinigameScene : Scene
         renderer.FillRect(240f, 60f, 780f, 440f, Paper);
         renderer.DrawRectOutline(new Rectangle(250, 70, 760, 420), Ink, 2);
         renderer.DrawText(renderer.UiFont, Text.Get("result.title"), new Vector2(630f, 90f), Ink, TextAlign.Center, 0.9f);
-        var color = _shift.IsFired ? Red : Green;
-        var verdict = Text.Get(_shift.IsFired ? "end.fired" : "result.approved");
+        var color = _shift.IsPassed ? Green : Red;
+        var verdict = Text.Get(_shift.IsFired ? "end.fired" : _shift.IsPassed ? "result.approved" : "result.rejected");
         var scale = MathF.Min(1f, 620f / renderer.MeasureWidth(renderer.TitleFont, verdict));
         renderer.DrawRectOutline(new Rectangle(290, 160, 680, 120), color, 8);
         renderer.DrawTextCentered(renderer.TitleFont, verdict, new Vector2(630f, 220f), color, scale);
@@ -499,7 +499,7 @@ public sealed class MinigameScene : Scene
             }
         }
 
-        var remark = _shift.IsFired ? "mini.end.fired" : _shift.Warnings == 0 ? "mini.end.perfect" : "mini.end.passed";
+        var remark = _shift.IsFired ? "mini.end.fired" : !_shift.IsPassed ? "mini.end.rejected" : _shift.Warnings == 0 ? "mini.end.perfect" : "mini.end.passed";
         renderer.DrawWrapped(renderer.UiFont, Text.Get(remark), 630f, 412f, 700f, Ink, 0.65f);
         _endMenu?.Draw(renderer);
     }
@@ -520,7 +520,7 @@ public sealed class MinigameScene : Scene
         }
 
         _endMenu = new Menu { Top = 534f, RowHeight = 46f, TextScale = 0.85f, OnBack = Leave };
-        if (!_shift.IsFired && NextSetup() is { } next)
+        if (_shift.IsPassed && NextSetup() is { } next)
         {
             _endMenu.Add(new ButtonItem(() => Text.Get("mini.next"), () => Services.Scenes.Switch(new MinigameScene(Services, next))));
         }

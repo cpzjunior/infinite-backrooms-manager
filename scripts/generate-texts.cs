@@ -132,6 +132,7 @@ var texts = new (string Key, string En, string Pt, string Es, string It, string 
     ("mini.result", "Minigames won: {0} of {1}", "Minijogos vencidos: {0} de {1}", "Minijuegos ganados: {0} de {1}", "Minigiochi vinti: {0} di {1}", "Gewonnene Minispiele: {0} von {1}"),
     ("mini.end.perfect", "Not a single mistake. Management suspects you are not human.", "Nenhum erro. A gerência suspeita que você não é humano.", "Ni un error. La gerencia sospecha que no eres humano.", "Nessun errore. La direzione sospetta che tu non sia umano.", "Kein einziger Fehler. Die Leitung hält dich nicht für menschlich."),
     ("mini.end.passed", "You survived the day. Tomorrow is the same day.", "Você sobreviveu ao expediente. Amanhã é o mesmo dia.", "Sobreviviste a la jornada. Mañana es el mismo día.", "Sei sopravvissuto alla giornata. Domani è lo stesso giorno.", "Du hast den Tag überstanden. Morgen ist derselbe Tag."),
+    ("mini.end.rejected", "Zero of everything. At least it is consistent.", "Zero em tudo. Pelo menos é coerente.", "Cero en todo. Al menos es coherente.", "Zero su tutto. Almeno è coerente.", "Null in allem. Immerhin konsequent."),
     ("mini.end.fired", "Three warnings. Please return your forehead stamp.", "Três advertências. Favor devolver o carimbo de testa.", "Tres advertencias. Devuelve el sello de frentes, por favor.", "Tre richiami. Si prega di restituire il timbro da fronte.", "Drei Verwarnungen. Bitte gib den Stirnstempel zurück."),
     ("mini.again", "Again", "De novo", "Otra vez", "Ancora", "Nochmal"),
 
@@ -146,6 +147,7 @@ var texts = new (string Key, string En, string Pt, string Es, string It, string 
     // Audit report.
     ("result.title", "AUDIT REPORT", "RELATÓRIO DE AUDITORIA", "INFORME DE AUDITORÍA", "RAPPORTO DI REVISIONE", "PRÜFBERICHT"),
     ("result.approved", "APPROVED", "APROVADO", "APROBADO", "APPROVATO", "GENEHMIGT"),
+    ("result.rejected", "REJECTED", "REPROVADO", "RECHAZADO", "BOCCIATO", "ABGELEHNT"),
     ("result.back", "Back", "Voltar", "Volver", "Indietro", "Zurück"),
 
     ("career.locked", "Pass the previous shift to open this one.", "Passe no expediente anterior para abrir este.", "Supera la jornada anterior para abrir esta.", "Supera il turno precedente per aprire questo.", "Bestehe die vorige Schicht, um diese zu öffnen."),
