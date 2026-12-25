@@ -23,6 +23,29 @@ It started from the concept "Infinite Backrooms Manager: Entity-Proof Audit": ht
 * Saves: `settings.json` and `career.json` in the application data folder `InfiniteBackroomsManager`, sanitized on load.
 * Code and comments in English; human docs in en and pt-BR, plus `README.ai.md`. License: MIT.
 
+## Media
+
+English screens, shared by all languages; PNG files are 1280x720.
+
+* docs/media/images/invasion.png: The manager stamps a creature away while the mug waits.
+* docs/media/images/hallway.png: The manager runs to the green exit with the dark right behind him.
+* docs/media/images/impostor.png: A mug with legs flees among ordinary objects.
+* docs/media/images/blackout.png: A flashlight freezes two creatures while eyes shine in the dark.
+* docs/media/images/telephone.png: Eight telephones; four ring and two show their teeth.
+* docs/media/images/chairs.png: An angry chair charges along a dashed red line.
+* docs/media/images/elevator.png: Employees with teeth, one eye or a loose head leave the elevators.
+* docs/media/images/fire.png: Flames with faces spread over the carpet.
+* docs/media/images/maze.png: A maze seen from above with a green door in the corner.
+* docs/media/images/endless-meeting.png: A speaker throws words such as DEADLINE at the manager.
+* docs/media/images/boss-copier.png: The real copier bursts into paper after the stamp.
+* docs/media/images/boss-demon.png: A furious demon sweeps the room with his burning gaze.
+* docs/media/images/menu.png: Main menu.
+* docs/media/images/career.png: Career screen with shifts, stars and minigames.
+* docs/media/images/audit.png: Approved audit report with three stars.
+* docs/media/videos/video-20261225-110447.mp4: Invasion, 42 s, silent; short preview in docs/media/images/invasion.gif.
+* docs/media/videos/video-20261225-110643.mp4: Hallway, 28 s, silent; short preview in docs/media/images/hallway.gif.
+* docs/media/videos/video-20261225-110531.mp4: Boss: Copier, 20 s, silent; short preview in docs/media/images/boss-copier.gif.
+
 ## Content Index
 
 IBM-01 slug: architecture topics: layering, pure-core, dependency-rule, composition-root, event-bus, template-method, state-machine, coordinates, seeded-randomness thesis: rules live in a MonoGame-free Core that publishes events; scenes, art and audio only react.

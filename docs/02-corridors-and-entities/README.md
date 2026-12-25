@@ -18,20 +18,22 @@ MonoGame calls `Update` 60 times per second. `Minigame.Update` receives the seco
 
 ## The idea behind each one
 
-| Minigame | Technique |
-|---|---|
-| Invasion | The mug runs from the closest creature, so the danger keeps moving |
-| Hallway | The dark is never more than 620 pixels behind: the chase does not cool down |
-| Impostor | The living object only moves while you are more than 150 pixels away |
-| Blackout | A dot product tells if something is inside the cone of light |
-| Telephone | The teeth come and go: you have to look twice |
-| Chairs | The aim locks 0.25 s before the charge; that instant is the time to step aside |
-| Elevator | Never more than two people in a row: waiting is boring |
-| Fire | Each flame lights a neighbor: growth is exponential |
-| Maze | A spanning tree guarantees a way between any two cells |
-| Endless meeting | The attacks always come in the same order: they can be learned |
-| Copier | The real one takes part in most of the swaps; staring is not enough |
-| Demon | 0.18 s of tolerance: the player needs time to let go of the key |
+| | Minigame | Technique |
+|---|---|---|
+| <img src="../media/images/invasion.png" alt="The manager stamps a creature away while the mug waits" width="220"> | Invasion | The mug runs from the closest creature, so the danger keeps moving |
+| <img src="../media/images/hallway.png" alt="The manager runs to the green exit with the dark right behind him" width="220"> | Hallway | The dark is never more than 620 pixels behind: the chase does not cool down |
+| <img src="../media/images/impostor.png" alt="A mug with legs flees among ordinary objects" width="220"> | Impostor | The living object only moves while you are more than 150 pixels away |
+| <img src="../media/images/blackout.png" alt="A flashlight freezes two creatures while eyes shine in the dark" width="220"> | Blackout | A dot product tells if something is inside the cone of light |
+| <img src="../media/images/telephone.png" alt="Eight telephones; four ring and two show their teeth" width="220"> | Telephone | The teeth come and go: you have to look twice |
+| <img src="../media/images/chairs.png" alt="An angry chair charges along a dashed red line" width="220"> | Chairs | The aim locks 0.25 s before the charge; that instant is the time to step aside |
+| <img src="../media/images/elevator.png" alt="Employees with teeth, one eye or a loose head leave the elevators" width="220"> | Elevator | Never more than two people in a row: waiting is boring |
+| <img src="../media/images/fire.png" alt="Flames with faces spread over the carpet" width="220"> | Fire | Each flame lights a neighbor: growth is exponential |
+| <img src="../media/images/maze.png" alt="A maze seen from above with a green door in the corner" width="220"> | Maze | A spanning tree guarantees a way between any two cells |
+| <img src="../media/images/endless-meeting.png" alt="A speaker throws words such as DEADLINE at the manager" width="220"> | Endless meeting | The attacks always come in the same order: they can be learned |
+| <img src="../media/images/boss-copier.png" alt="The real copier bursts into paper after the stamp" width="220"> | Copier | The real one takes part in most of the swaps; staring is not enough |
+| <img src="../media/images/boss-demon.png" alt="A furious demon sweeps the room with his burning gaze" width="220"> | Demon | 0.18 s of tolerance: the player needs time to let go of the key |
+
+On video: [Invasion](../media/videos/video-20261225-110447.mp4), [Hallway](../media/videos/video-20261225-110643.mp4), [Boss: Copier](../media/videos/video-20261225-110531.mp4).
 
 ## Inside the maze
 

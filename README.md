@@ -12,6 +12,16 @@ This is a **didactic game**, built with MonoGame (C#/.NET) and the skill
 the code is fully documented, and the [documentation](#learn-from-the-code) explains how and why it
 is built this way.
 
+<img src="docs/media/images/menu.png" alt="Main menu: Career, Quick shift, Options and Quit" width="640">
+
+## See it in action
+
+Click an animation to open the full video. The videos are silent.
+
+| Invasion (42 s) | Hallway (28 s) | Boss: Copier (20 s) |
+|---|---|---|
+| <a href="docs/media/videos/video-20261225-110447.mp4"><img src="docs/media/images/invasion.gif" alt="Video: The manager stamps a creature away while the mug waits" width="270"></a> | <a href="docs/media/videos/video-20261225-110643.mp4"><img src="docs/media/images/hallway.gif" alt="Video: The manager runs to the green exit with the dark right behind him" width="270"></a> | <a href="docs/media/videos/video-20261225-110531.mp4"><img src="docs/media/images/boss-copier.gif" alt="Video: The real copier bursts into paper after the stamp" width="270"></a> |
+
 ## Features
 
 - **Ten minigames and two bosses**, each explained in one sentence. There are only two controls: walk and stamp.
@@ -51,20 +61,20 @@ fonts.
 
 Keyboard and gamepad work at the same time. Before each minigame, one sentence says what to do.
 
-| Minigame | What to do |
-|---|---|
-| Invasion | Do not let them take the mug |
-| Hallway | Get what is at the end and outrun the dark |
-| Impostor | Find and stamp the living object, 3 times |
-| Blackout | What you light stands still; hold out |
-| Telephone | Answer the phone without teeth |
-| Chairs | Make the chairs crash into each other |
-| Elevator | Stamp whoever is not human |
-| Fire | Stamp the flames before they take the room |
-| Maze | Find 3 green doors; the walls move |
-| Endless meeting | Dodge the words until the end |
-| Boss: Copier | Follow the real one and stamp it, twice |
-| Boss: Demon | Steal the mug; freeze when he looks |
+| | Minigame | What to do |
+|---|---|---|
+| <img src="docs/media/images/invasion.png" alt="The manager stamps a creature away while the mug waits" width="220"> | Invasion | Do not let them take the mug |
+| <img src="docs/media/images/hallway.png" alt="The manager runs to the green exit with the dark right behind him" width="220"> | Hallway | Get what is at the end and outrun the dark |
+| <img src="docs/media/images/impostor.png" alt="A mug with legs flees among ordinary objects" width="220"> | Impostor | Find and stamp the living object, 3 times |
+| <img src="docs/media/images/blackout.png" alt="A flashlight freezes two creatures while eyes shine in the dark" width="220"> | Blackout | What you light stands still; hold out |
+| <img src="docs/media/images/telephone.png" alt="Eight telephones; four ring and two show their teeth" width="220"> | Telephone | Answer the phone without teeth |
+| <img src="docs/media/images/chairs.png" alt="An angry chair charges along a dashed red line" width="220"> | Chairs | Make the chairs crash into each other |
+| <img src="docs/media/images/elevator.png" alt="Employees with teeth, one eye or a loose head leave the elevators" width="220"> | Elevator | Stamp whoever is not human |
+| <img src="docs/media/images/fire.png" alt="Flames with faces spread over the carpet" width="220"> | Fire | Stamp the flames before they take the room |
+| <img src="docs/media/images/maze.png" alt="A maze seen from above with a green door in the corner" width="220"> | Maze | Find 3 green doors; the walls move |
+| <img src="docs/media/images/endless-meeting.png" alt="A speaker throws words such as DEADLINE at the manager" width="220"> | Endless meeting | Dodge the words until the end |
+| <img src="docs/media/images/boss-copier.png" alt="The real copier bursts into paper after the stamp" width="220"> | Boss: Copier | Follow the real one and stamp it, twice |
+| <img src="docs/media/images/boss-demon.png" alt="A furious demon sweeps the room with his burning gaze" width="220"> | Boss: Demon | Steal the mug; freeze when he looks |
 
 In Debug builds, **F9** wins the current minigame and **F10** loses it.
 

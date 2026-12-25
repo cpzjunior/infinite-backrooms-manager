@@ -19,20 +19,22 @@ sempre a mesma:
 
 ## A ideia por trás de cada um
 
-| Minijogo | Técnica |
-|---|---|
-| Invasão | A caneca foge da criatura mais próxima, então o perigo muda de lugar |
-| Corredor | A escuridão nunca fica mais de 620 pixels atrás: a perseguição não esfria |
-| Impostor | O objeto vivo só se mexe com você a mais de 150 pixels |
-| Apagão | Um produto escalar diz se algo está dentro do cone de luz |
-| Telefone | Os dentes aparecem e somem: é preciso olhar duas vezes |
-| Cadeiras | A mira trava 0,25 s antes do ataque; esse instante é a hora de desviar |
-| Elevador | Nunca há mais de dois humanos seguidos: esperar é chato |
-| Incêndio | Cada chama acende uma vizinha: o crescimento é exponencial |
-| Labirinto | Uma árvore geradora garante um caminho entre quaisquer duas células |
-| Reunião infinita | Os ataques vêm sempre na mesma ordem: dá para aprender |
-| Copiadora | A verdadeira participa da maioria das trocas; olhar parado não basta |
-| Demônio | 0,18 s de tolerância: o jogador precisa de tempo para soltar a tecla |
+| | Minijogo | Técnica |
+|---|---|---|
+| <img src="../media/images/invasion.png" alt="O gerente carimba uma criatura enquanto a caneca espera" width="220"> | Invasão | A caneca foge da criatura mais próxima, então o perigo muda de lugar |
+| <img src="../media/images/hallway.png" alt="O gerente corre para a saída verde com a escuridão logo atrás" width="220"> | Corredor | A escuridão nunca fica mais de 620 pixels atrás: a perseguição não esfria |
+| <img src="../media/images/impostor.png" alt="Uma caneca com pernas foge no meio de objetos comuns" width="220"> | Impostor | O objeto vivo só se mexe com você a mais de 150 pixels |
+| <img src="../media/images/blackout.png" alt="Uma lanterna paralisa duas criaturas enquanto olhos brilham no escuro" width="220"> | Apagão | Um produto escalar diz se algo está dentro do cone de luz |
+| <img src="../media/images/telephone.png" alt="Oito telefones; quatro tocam e dois mostram os dentes" width="220"> | Telefone | Os dentes aparecem e somem: é preciso olhar duas vezes |
+| <img src="../media/images/chairs.png" alt="Uma cadeira furiosa ataca ao longo de uma linha vermelha tracejada" width="220"> | Cadeiras | A mira trava 0,25 s antes do ataque; esse instante é a hora de desviar |
+| <img src="../media/images/elevator.png" alt="Funcionários com dentes, um olho só ou a cabeça solta saem dos elevadores" width="220"> | Elevador | Nunca há mais de dois humanos seguidos: esperar é chato |
+| <img src="../media/images/fire.png" alt="Chamas com rosto se espalham pelo carpete" width="220"> | Incêndio | Cada chama acende uma vizinha: o crescimento é exponencial |
+| <img src="../media/images/maze.png" alt="Um labirinto visto de cima com uma porta verde no canto" width="220"> | Labirinto | Uma árvore geradora garante um caminho entre quaisquer duas células |
+| <img src="../media/images/endless-meeting.png" alt="Um palestrante atira palavras como DEADLINE no gerente" width="220"> | Reunião infinita | Os ataques vêm sempre na mesma ordem: dá para aprender |
+| <img src="../media/images/boss-copier.png" alt="A copiadora verdadeira explode em papel depois do carimbo" width="220"> | Copiadora | A verdadeira participa da maioria das trocas; olhar parado não basta |
+| <img src="../media/images/boss-demon.png" alt="Um demônio furioso varre a sala com o olhar em chamas" width="220"> | Demônio | 0,18 s de tolerância: o jogador precisa de tempo para soltar a tecla |
+
+Em vídeo: [Invasão](../media/videos/video-20261225-110447.mp4), [Corredor](../media/videos/video-20261225-110643.mp4), [Chefão: Copiadora](../media/videos/video-20261225-110531.mp4).
 
 ## O labirinto por dentro
 

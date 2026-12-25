@@ -12,6 +12,16 @@ Este é um **jogo didático**, feito com MonoGame (C#/.NET) e a skill
 o código é todo documentado, e a [documentação](#aprenda-com-o-código) explica como e por que ele
 foi feito assim.
 
+<img src="docs/media/images/menu.png" alt="Menu do jogo: Career, Quick shift, Options e Quit" width="640">
+
+## Veja o jogo
+
+Clique em uma animação para abrir o vídeo completo. Os vídeos não têm som.
+
+| Invasão (42 s) | Corredor (28 s) | Chefão: Copiadora (20 s) |
+|---|---|---|
+| <a href="docs/media/videos/video-20261225-110447.mp4"><img src="docs/media/images/invasion.gif" alt="Vídeo: O gerente carimba uma criatura enquanto a caneca espera" width="270"></a> | <a href="docs/media/videos/video-20261225-110643.mp4"><img src="docs/media/images/hallway.gif" alt="Vídeo: O gerente corre para a saída verde com a escuridão logo atrás" width="270"></a> | <a href="docs/media/videos/video-20261225-110531.mp4"><img src="docs/media/images/boss-copier.gif" alt="Vídeo: A copiadora verdadeira explode em papel depois do carimbo" width="270"></a> |
+
 ## Recursos
 
 - **Dez minijogos e dois chefões**, cada um explicado em uma frase. Só há dois comandos: andar e carimbar.
@@ -52,20 +62,20 @@ compila as fontes.
 
 Teclado e controle funcionam ao mesmo tempo. Antes de cada minijogo, uma frase diz o que fazer.
 
-| Minijogo | O que fazer |
-|---|---|
-| Invasão | Não deixe levarem a caneca |
-| Corredor | Pegue o que está no fim e fuja da escuridão |
-| Impostor | Ache e carimbe o objeto vivo, 3 vezes |
-| Apagão | O que você ilumina para; aguente |
-| Telefone | Atenda o telefone sem dentes |
-| Cadeiras | Faça uma cadeira bater na outra |
-| Elevador | Carimbe quem não é humano |
-| Incêndio | Carimbe as chamas antes que tomem a sala |
-| Labirinto | Ache 3 portas verdes; as paredes mudam |
-| Reunião infinita | Desvie das palavras até o fim |
-| Chefão: Copiadora | Siga a verdadeira e carimbe, 2 vezes |
-| Chefão: Demônio | Roube a caneca; pare quando ele olhar |
+| | Minijogo | O que fazer |
+|---|---|---|
+| <img src="docs/media/images/invasion.png" alt="O gerente carimba uma criatura enquanto a caneca espera" width="220"> | Invasão | Não deixe levarem a caneca |
+| <img src="docs/media/images/hallway.png" alt="O gerente corre para a saída verde com a escuridão logo atrás" width="220"> | Corredor | Pegue o que está no fim e fuja da escuridão |
+| <img src="docs/media/images/impostor.png" alt="Uma caneca com pernas foge no meio de objetos comuns" width="220"> | Impostor | Ache e carimbe o objeto vivo, 3 vezes |
+| <img src="docs/media/images/blackout.png" alt="Uma lanterna paralisa duas criaturas enquanto olhos brilham no escuro" width="220"> | Apagão | O que você ilumina para; aguente |
+| <img src="docs/media/images/telephone.png" alt="Oito telefones; quatro tocam e dois mostram os dentes" width="220"> | Telefone | Atenda o telefone sem dentes |
+| <img src="docs/media/images/chairs.png" alt="Uma cadeira furiosa ataca ao longo de uma linha vermelha tracejada" width="220"> | Cadeiras | Faça uma cadeira bater na outra |
+| <img src="docs/media/images/elevator.png" alt="Funcionários com dentes, um olho só ou a cabeça solta saem dos elevadores" width="220"> | Elevador | Carimbe quem não é humano |
+| <img src="docs/media/images/fire.png" alt="Chamas com rosto se espalham pelo carpete" width="220"> | Incêndio | Carimbe as chamas antes que tomem a sala |
+| <img src="docs/media/images/maze.png" alt="Um labirinto visto de cima com uma porta verde no canto" width="220"> | Labirinto | Ache 3 portas verdes; as paredes mudam |
+| <img src="docs/media/images/endless-meeting.png" alt="Um palestrante atira palavras como DEADLINE no gerente" width="220"> | Reunião infinita | Desvie das palavras até o fim |
+| <img src="docs/media/images/boss-copier.png" alt="A copiadora verdadeira explode em papel depois do carimbo" width="220"> | Chefão: Copiadora | Siga a verdadeira e carimbe, 2 vezes |
+| <img src="docs/media/images/boss-demon.png" alt="Um demônio furioso varre a sala com o olhar em chamas" width="220"> | Chefão: Demônio | Roube a caneca; pare quando ele olhar |
 
 Em builds Debug, **F9** vence o minijogo atual e **F10** o perde.
 

@@ -5,3 +5,5 @@ Minigames (class, seconds, how it ends): `InvasionGame` 35, mug flees the closes
 Maze collision: the position is held inside the current cell on its closed sides, so rebuilt walls never overlap the manager.
 
 Blackout drawing: `Renderer.DrawDarkness` erases light spots from a dark overlay; the cone is a chain of growing spots.
+
+Media: one screenshot per minigame in `../media/images/` (`invasion.png`, `hallway.png`, `impostor.png`, `blackout.png`, `telephone.png`, `chairs.png`, `elevator.png`, `fire.png`, `maze.png`, `endless-meeting.png`, `boss-copier.png`, `boss-demon.png`); videos in `../media/videos/`: `video-20261225-110447.mp4` (Invasion), `video-20261225-110643.mp4` (Hallway), `video-20261225-110531.mp4` (Boss: Copier).

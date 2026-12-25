@@ -13,10 +13,12 @@ Cada expediente tem de 1 a 3 minijogos e termina com um chefão. O asterisco mar
 | 2 | Central de atendimento | Telefone, Corredor | Demônio |
 | 3 | Novos contratados | Elevador, Impostor | Copiadora |
 | 4 | Móveis revoltados | Cadeiras, Apagão | Demônio |
-| 5 | Treino de incêndio | Incêndio, Invasão* | Copiadora* |
-| 6 | Prédio em reforma | Labirinto, Impostor*, Cadeiras* | Demônio* |
-| 7 | Dia de reunião | Reunião, Elevador*, Corredor* | Copiadora* |
-| 8 | A grande auditoria | Incêndio*, Apagão*, Reunião* | Demônio* e Copiadora* |
+| 5 | Treino de incêndio | Incêndio, Invasão\* | Copiadora\* |
+| 6 | Prédio em reforma | Labirinto, Impostor\*, Cadeiras\* | Demônio\* |
+| 7 | Dia de reunião | Reunião, Elevador\*, Corredor\* | Copiadora\* |
+| 8 | A grande auditoria | Incêndio\*, Apagão\*, Reunião\* | Demônio\* e Copiadora\* |
+
+<img src="../media/images/career.png" alt="Tela da carreira: oito expedientes, estrelas e os minijogos do escolhido" width="640">
 
 Cada linha é uma entrada do `ShiftCatalog`. Um minijogo é sempre fácil na primeira vez que aparece, e os chefões se
 alternam; dois testes conferem isso. Passar em um expediente abre o próximo.
@@ -33,6 +35,8 @@ alternam; dois testes conferem isso. Passar em um expediente abre o próximo.
 | 1 | 2 |
 | 2 | 1 |
 | 3 | Demitido |
+
+<img src="../media/images/audit.png" alt="Relatório de auditoria aprovado, com três estrelas" width="640">
 
 Vale o melhor resultado de cada expediente. Ele fica em `career.json`, na pasta de dados do jogo.
 

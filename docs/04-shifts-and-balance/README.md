@@ -13,10 +13,12 @@ Every shift has 1 to 3 minigames and ends with a boss. The asterisk marks the ha
 | 2 | Call Center | Telephone, Hallway | Demon |
 | 3 | New Hires | Elevator, Impostor | Copier |
 | 4 | Angry Furniture | Chairs, Blackout | Demon |
-| 5 | Fire Drill | Fire, Invasion* | Copier* |
-| 6 | Renovation | Maze, Impostor*, Chairs* | Demon* |
-| 7 | Meeting Day | Meeting, Elevator*, Hallway* | Copier* |
-| 8 | The Grand Audit | Fire*, Blackout*, Meeting* | Demon* and Copier* |
+| 5 | Fire Drill | Fire, Invasion\* | Copier\* |
+| 6 | Renovation | Maze, Impostor\*, Chairs\* | Demon\* |
+| 7 | Meeting Day | Meeting, Elevator\*, Hallway\* | Copier\* |
+| 8 | The Grand Audit | Fire\*, Blackout\*, Meeting\* | Demon\* and Copier\* |
+
+<img src="../media/images/career.png" alt="Career screen: eight shifts, their stars and the minigames of the selected one" width="640">
 
 Each row is an entry of `ShiftCatalog`. A minigame is always easy the first time it shows up, and the bosses take
 turns; two tests check it. Passing a shift opens the next one.
@@ -33,6 +35,8 @@ turns; two tests check it. Passing a shift opens the next one.
 | 1 | 2 |
 | 2 | 1 |
 | 3 | Fired |
+
+<img src="../media/images/audit.png" alt="Approved audit report with three stars" width="640">
 
 The best result of each shift counts. It is kept in `career.json`, in the data folder of the game.
 

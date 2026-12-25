@@ -7,3 +7,5 @@ Quick shift (`QuickShiftSettings.ToPlan`): one chosen minigame or a draw of 1 to
 Win rate of 300 bot games, weak / medium / strong, easy then hard: Invasion 100% / 100% / 100%, then 95% / 100% / 100%; Hallway 99% / 100% / 100%, then 50% / 93% / 99%; Impostor 87% / 99% / 100%, then 92% / 100% / 100%; Blackout 100% / 100% / 100%, then 93% / 98% / 98%; Telephone 70% / 96% / 100%, then 23% / 73% / 100%; Chairs 93% / 95% / 94%, then 86% / 92% / 90%; Elevator 61% / 84% / 99%, then 35% / 65% / 94%; Fire 100% / 100% / 100%, then 49% / 63% / 94%; Maze 26% / 100% / 100%, then 9% / 100% / 100%; Endless meeting 88% / 95% / 97%, then 74% / 88% / 94%; Boss: Copier 93% / 98% / 100%, then 75% / 93% / 98%; Boss: Demon 78% / 100% / 100%, then 15% / 100% / 100%. Bots see in the dark, the weak one stops on purpose in the maze, and none of them measures fun.
 
 Debug builds: F9 wins the current minigame, F10 loses it, both through the normal path.
+
+Media: `../media/images/career.png` (career screen), `../media/images/audit.png` (audit report with three stars).
