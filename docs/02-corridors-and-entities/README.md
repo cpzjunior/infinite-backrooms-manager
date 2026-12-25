@@ -1,107 +1,59 @@
 | 🇺🇸 [en](README.md) | 🇧🇷 [pt-BR](README.pt-BR.md) | 🤖 [ai](README.ai.md) |
 |---|---|---|
 
-# 2. Corridors and entities
+# 2. How the minigames work
 
-## The game loop
+## What all of them share
 
-MonoGame calls `Update` and `Draw` 60 times per second. `WorkShift.Update` receives the seconds since
-the last step, capped at 1/30: a slow frame slows the game down instead of letting somebody walk
-through a wall. At 250 pixels per second, one step moves the manager 250 / 60 = 4.2 pixels.
+MonoGame calls `Update` 60 times per second. `Minigame.Update` receives the seconds since the last step, capped at
+1/30: a slow frame slows the game down instead of letting somebody cross a wall. The order never changes:
 
-`RoomMap.Move` tries each axis on its own. Walking diagonally into a wall loses only the blocked axis,
-so the body slides along it. Diagonals are normalized first; otherwise they would be 41% faster
-(the square root of 2).
+1. The clock moves.
+2. The manager walks. `Constrain` says where he may stop. Diagonals are normalized; otherwise they would be 41%
+   faster (the square root of 2).
+3. The stamp comes down, if the button was pressed. A miss costs 0.75 s of waiting and a hit costs 0.3 s, so
+   hammering the button is a bad plan.
+4. `Advance` moves everything else.
+5. If time is up, `OutcomeAtTheEnd` decides: in some minigames holding out wins, in others it loses.
 
-## A building without an end
+## The idea behind each one
 
-Nobody can store infinite rooms, so nothing is stored. A room is a **pure function** of three things:
-the seed of the shift, its address and its epoch.
+| Minigame | Technique |
+|---|---|
+| Invasion | The mug runs from the closest creature, so the danger keeps moving |
+| Hallway | The dark is never more than 620 pixels behind: the chase does not cool down |
+| Impostor | The living object only moves while you are more than 150 pixels away |
+| Blackout | A dot product tells if something is inside the cone of light |
+| Telephone | The teeth come and go: you have to look twice |
+| Chairs | The aim locks 0.25 s before the charge; that instant is the time to step aside |
+| Elevator | Never more than two people in a row: waiting is boring |
+| Fire | Each flame lights a neighbor: growth is exponential |
+| Maze | A spanning tree guarantees a way between any two cells |
+| Endless meeting | The attacks always come in the same order: they can be learned |
+| Copier | The real one takes part in most of the swaps; staring is not enough |
+| Demon | 0.18 s of tolerance: the player needs time to let go of the key |
+
+## Inside the maze
+
+The walls stand **between** the cells, so a cell only stores whether its east and south sides are open.
+`MazeGame.Build` starts in any cell and walks to a neighbor that was not visited yet, opening the wall. Without new
+neighbors it goes one step back. When there is nowhere to go back to, every cell was visited and there is exactly one
+way between any two of them: a *spanning tree*. Then a few more walls fall, to make detours.
+
+Collision does not test walls one by one. It asks which cell the manager is in and holds him back on the closed sides.
+So a new wall never lands on top of him: the same rule is simply applied again.
+
+## The cone of light
 
 ```csharp
-public static uint Hash(int seed, int a, int b, int c = 0, int d = 0)
+Vector2.Dot(delta / distance, Facing) > MathF.Cos(LightHalfAngle)
 ```
 
-`Noise.Hash` mixes numbers until the result looks random, but the same input always gives the same
-output. Ask it about room (-31, 47) today or after an hour of walking, and the answer is the same. The
-last parameter tells questions apart: 2 is "which furniture?", 3 is "which way home?".
+The dot product of two vectors of length 1 is the cosine of the angle between them. If it is larger than the cosine of
+half of the opening, the point is lit.
 
-`RoomGenerator` turns the answer into walls: pillars, partitions, cubicles or plain clutter. Two rules
-keep every room fair:
+To draw it, several lights cannot be "dark images with a hole", because one would darken the hole of the other.
+`Renderer.DrawDarkness` fills a separate image with black, *erases* it where there is light and lays the result over the
+room.
 
-1. The two central aisles are always cleared, so all doors are connected.
-2. A flood fill starts in the middle, and floor it cannot reach becomes wall. No object ever lies where
-   nobody can go.
-
-### Doors: both sides must agree
-
-A door belongs to two rooms. If each one decided alone, you could leave through a door that does not
-exist on the other side. `Corridors.IsOpen` therefore always asks the question from the western or
-northern room of the pair, whichever side you are on.
-
-### The way home
-
-With doors placed by chance, a room could end up with no way out. So each room has one door that is
-**always** open and leads to a room closer to the storeroom:
-
-```text
-(2,1) ─▶ (1,1) ─▶ (1,0) ─▶ (0,0)
-```
-
-Each step reduces the distance by one, so from (2, 1) the walk takes exactly 3 rooms, whatever the
-seed. In graph terms, these doors form a *spanning tree* with the storeroom at the root. All other
-doors are shortcuts (45% of the remaining pairs). The signs on the floor point at the way home, except
-for the ones that lie in later shifts; even those point at a real door.
-
-### Moving walls
-
-When the corridors shift, a counter called **epoch** grows, and every hash that includes it changes.
-That is all it takes to rebuild an infinite building. Some things stay on purpose:
-
-- The way home ignores the epoch, so nobody is ever trapped.
-- Furniture ignores it too: the water cooler still tells you where you are.
-- A room with **tape** is *pinned*: it remembers its old epoch. So does any room with somebody inside,
-  because the Backrooms only move while nobody is looking.
-
-A door between a pinned room and a free one uses the older epoch of the two; otherwise a pinned
-room would lose doors when its neighbor changes. Objects that would end up inside a new wall are moved
-to the nearest free cell.
-
-## Finding the way inside a room
-
-Entities use a **breadth-first search** (`RoomPaths.NextStep`). It spreads from the goal like water,
-one cell further each time, until it touches the walker; the cell that touched it is the next step. In
-a room of 512 cells that is cheap enough to repeat at every cell.
-
-## Entities
-
-| Entity | Speed (loaded) | Time at the shelf | What it does |
-|---|---|---|---|
-| Borrower | 150 (165) | 3 s | Takes one object and leaves it one or two rooms away |
-| Rearranger | 135 | 2.5 s | Moves up to two objects to another shelf |
-| Gnawer | 110 | 5 s | Damages up to three objects |
-
-Each one is a small **state machine**:
-
-```text
-Approaching ─▶ Working ─▶ Leaving ─▶ Gone
-                  │           └─▶ Hiding ─▶ Gone   (Borrower, with loot)
-                  └─▶ Moving ─▶ Approaching        (Rearranger)
-any state ──stamp──▶ Stunned ─▶ Leaving
-```
-
-`EntityCrew` moves them in every room, not only in the one on screen: the theft happens even if you
-are not there to see it. What makes that fair:
-
-- An alarm and a banner announce every visit.
-- The time at the shelf is time to react, and a red bar shows it.
-- They are all much slower than the manager (250), so whoever notices in time can catch them.
-- The Borrower leaves packing peanuts, which last 45 seconds.
-
-## Blackouts
-
-Several lights cannot be drawn as "dark images with a hole", because one would darken the hole of
-the other. `Renderer.DrawDarkness` fills a separate image with black, *erases* it wherever light falls
-and lays the result over the room. It is only a picture: the rules do not change in the dark.
-
-Previous: [1. Architecture](../01-architecture/README.md) · Next: [3. How-to recipes](../03-how-to/README.md)
+Previous: [1. Architecture](../01-architecture/README.md) · Next: [3. How-to](../03-how-to/README.md)

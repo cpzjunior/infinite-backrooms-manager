@@ -56,79 +56,57 @@ public sealed class MyScene : Scene
 2. Add a method to `Scenes/GameServices.cs` that changes, applies and saves it.
 3. Add a row to `Scenes/OptionsScene.cs` and its text.
 
+## Add a minigame
+
+1. Add a value to `MinigameId`, before the bosses, and a line in `Minigames.Create`.
+2. Create the subclass of `Minigame` in `Core/Shifts`. It only fills in four steps:
+   `Constrain`, `Stamp`, `Advance` and `OutcomeAtTheEnd`.
+3. Draw it in `MinigameArt` and add the case in `Draw`.
+4. Add the texts `mini.<Id>`, `.help`, `.won` and `.lost`.
+5. Put it in a shift of `ShiftCatalog`. The quick shift finds it by itself.
+6. Run the tests. `Standing_still_never_wins` already covers the new minigame.
+
+Good questions before starting: can it be explained in one sentence? Does it use only walking and stamping? Does the
+player understand why he lost?
+
+## Add a boss
+
+Do the same, include it in `Minigames.Bosses` and adjust `Minigames.OtherBoss`, which today alternates between two.
+
 ## Add a shift
 
-1. Add a value to `ShiftId` and a `ShiftDefinition` to `ShiftCatalog`: stars to unlock and only the
-   rules that differ from the default.
-2. Add the texts `shift.{Id}`, `shift.{Id}.description`, `shift.{Id}.help`, `intro.{Id}` and
-   `outro.{Id}`.
-3. Run the tests and the [simulation](#tune-the-difficulty).
+1. Add a value to `ShiftId` and a line to `ShiftCatalog`: the minigames and, at the end, the boss.
+2. Add the texts `shift.{Id}` and `shift.{Id}.help`.
 
 ```csharp
-new ShiftDefinition(ShiftId.NightShift, 17, ShiftRules.Default with
-{
-    CategoryCount = 4,
-    Entities = new[] { EntityKind.Gnawer },
-    BlackoutIntervalSeconds = 20f,
-}),
+Shift(ShiftId.NightShift, (MinigameId.Blackout, 1), (MinigameId.Maze, 1), (MinigameId.Demon, 1)),
 ```
 
-The career screen has room for ten rows; an eleventh needs a smaller `RowHeight` in `CareerScene`.
-
-## Change the storeroom
-
-Edit the text map in `Core/Halls/StoreroomPlan.cs`. `K` is the desk, `C` the counter and `0` to `4` the
-shelves, in the order of `Category`. Each character must form one rectangle, with a free cell in front
-of it; the tests check that.
-
-```text
-"#...111111............222222...#",
-"#...111111............222222...#",
-"#..............................#",
-"#..............................#",
-"................................",
-".........KKK........CCC.........",
-```
-
-## Add a category
-
-1. Add a value to `Category`, a flag to `Symptoms` and a line to `Manual.SymptomOf`.
-2. Draw a shelf for it in `StoreroomPlan` with the next digit.
-3. Give it a color and an icon in `Rendering/CategoryArt.cs`, and animate the symptom in
-   `Rendering/ObjectArt.cs`.
-4. Add the texts `category.{Name}` and `symptom.{Name}`.
-5. Raise `CategoryCount` in the shifts that use it and `QuickShiftSettings.MaxCategories`. The form fits
-   five buttons; make them narrower in `CatalogForm`.
+The number is the difficulty: 0 or 1. A minigame that shows up for the first time must use 0; a test checks it. The
+career screen fits eight rows; a ninth needs a smaller `RowHeight` in `CareerScene`.
 
 ## Add an object
 
-Add a value to `ObjectKind`, draw it in `ObjectArt.DrawKind` and add the text `object.{Name}`.
-
-## Add an entity
-
-1. Add a value to `EntityKind` and a profile to `EntityCatalog`.
-2. Describe its deed in `EntityCrew.Work`. Walking, leaving and being stamped already work.
-3. Draw it in `EntityArt` and add the text `entity.{Name}`.
-4. List it in `Entities` of the shifts it should visit.
+Add a value to `ObjectKind` and draw it in `ObjectArt.DrawKind`. Impostor starts using it.
 
 ## Tune the difficulty
 
-A shift is plain C#, so three bots can play hundreds of them:
+A minigame is pure C#, so a bot can play hundreds of them in a small console project:
 
 ```csharp
-var rules = ShiftCatalog.Get(ShiftId.LunchBreak).Rules;
-var report = BalanceSimulator.Measure(rules, BotProfile.Medium, runs: 200);
-Console.WriteLine($"{report.PassRate:P0} passed, {report.AverageStars:F2} stars");
+var game = Minigames.Create(MinigameId.Fire, level: 1, new EventBus(), seed: 7);
+while (game.Outcome == MinigameOutcome.Playing)
+{
+    game.Update(1f / 60f, MyBot(game));
+}
 ```
 
-Run it from a test or from a small console project that references the game. The knobs, from gentle to
-strong: `StockTarget`, `EntityIntervalSeconds`, `ItemRange`, `OrdersRequired`. Update the table in
-[chapter 4](../04-shifts-and-balance/README.md#balance-by-simulation).
+Update the table in [chapter 4](../04-shifts-and-balance/README.md#difficulty-measured-by-bots).
 
 ## Add a sound effect
 
 1. Add a value to `SoundCue` and its recipe to the `AudioService` constructor.
-2. Play it, usually in an event handler of `ShiftScene`: `Services.Audio.Play(SoundCue.MyCue);`
+2. Play it, usually in an event handler of `MinigameScene`: `Services.Audio.Play(SoundCue.MyCue);`
 
 ## Change the music
 
@@ -176,4 +154,4 @@ The default systems are `win-x64` and `linux-x64`; choose others with `-Runtimes
 Release builds have no debug keys. Zips made on Windows lose the Unix execute bit: Linux players run
 `chmod +x InfiniteBackroomsManager` once.
 
-Previous: [2. Corridors and entities](../02-corridors-and-entities/README.md) · Next: [4. Shifts, stars and balance](../04-shifts-and-balance/README.md)
+Previous: [2. How the minigames work](../02-corridors-and-entities/README.md) · Next: [4. Shifts, stars and difficulty](../04-shifts-and-balance/README.md)

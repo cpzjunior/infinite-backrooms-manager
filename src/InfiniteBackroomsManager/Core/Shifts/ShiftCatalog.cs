@@ -1,53 +1,54 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using InfiniteBackroomsManager.Core.Entities;
 
 namespace InfiniteBackroomsManager.Core.Shifts;
 
-/// <summary>The ten shifts of the career, in order.</summary>
+/// <summary>The eight shifts of the career, in order.</summary>
 public enum ShiftId
 {
-    /// <summary>The basics: pick up, catalog, store, deliver.</summary>
+    /// <summary>Creatures want the mug.</summary>
     FirstDay,
 
-    /// <summary>A fourth category and rooms farther away.</summary>
-    HummingHall,
+    /// <summary>Phones, and a hallway at the end of the line.</summary>
+    CallCenter,
 
-    /// <summary>The Borrower.</summary>
-    LostAndFound,
+    /// <summary>Employees and objects that are not what they say.</summary>
+    NewHires,
 
-    /// <summary>Objects with two symptoms and a revised manual.</summary>
-    NewManual,
+    /// <summary>Chairs in the dark.</summary>
+    Furniture,
 
-    /// <summary>Blackouts.</summary>
-    PowerSaving,
+    /// <summary>The first fire.</summary>
+    FireDrill,
 
-    /// <summary>The Rearranger.</summary>
-    TidyNeighbor,
+    /// <summary>The building moves its own walls.</summary>
+    Renovation,
 
-    /// <summary>The corridors shift and the signs lie.</summary>
-    MovingWalls,
+    /// <summary>A meeting that could have been an e-mail.</summary>
+    MeetingDay,
 
-    /// <summary>The Gnawer.</summary>
-    LunchBreak,
-
-    /// <summary>Impossible copies and the fifth category.</summary>
-    CarbonCopy,
-
-    /// <summary>Everything at once.</summary>
+    /// <summary>Everything at its hardest, and both bosses.</summary>
     GrandAudit,
 }
 
+/// <summary>One minigame of a shift.</summary>
+/// <param name="Id">Which one.</param>
+/// <param name="Level">Difficulty: 0 or 1.</param>
+public readonly record struct Round(MinigameId Id, int Level);
+
+/// <summary>What a shift is made of: the minigames and then the bosses.</summary>
+/// <param name="Rounds">Everything, in order.</param>
+public sealed record ShiftPlan(IReadOnlyList<Round> Rounds);
+
 /// <summary>A shift of the career.</summary>
 /// <param name="Id">Which one.</param>
-/// <param name="StarsToUnlock">Total stars needed to open it.</param>
-/// <param name="Rules">Its rules.</param>
-public sealed record ShiftDefinition(ShiftId Id, int StarsToUnlock, ShiftRules Rules);
+/// <param name="Plan">Its minigames.</param>
+public sealed record ShiftDefinition(ShiftId Id, ShiftPlan Plan);
 
 /// <summary>
-/// The career as data. Each shift adds one idea to the ones before it; a new shift is a new entry
-/// here plus its texts, without touching the rules.
+/// The career as data. A minigame is always easy the first time it shows up; a new shift is a new
+/// entry here plus its two texts, without touching the rules.
 /// </summary>
 public static class ShiftCatalog
 {
@@ -57,130 +58,14 @@ public static class ShiftCatalog
     /// <summary>Every shift, in career order.</summary>
     public static readonly IReadOnlyList<ShiftDefinition> All = new[]
     {
-        new ShiftDefinition(ShiftId.FirstDay, 0, ShiftRules.Default with
-        {
-            DurationSeconds = 120f,
-            OrdersRequired = 2,
-            StockTarget = 4,
-            OrderIntervalSeconds = 24f,
-            OrderSeconds = 75f,
-        }),
-        new ShiftDefinition(ShiftId.HummingHall, 1, ShiftRules.Default with
-        {
-            OrdersRequired = 4,
-            StockTarget = 4,
-            CategoryCount = 4,
-            ItemRange = 2,
-            StartingStock = 4,
-        }),
-        new ShiftDefinition(ShiftId.LostAndFound, 2, ShiftRules.Default with
-        {
-            OrdersRequired = 5,
-            StockTarget = 6,
-            CategoryCount = 4,
-            StartingStock = 6,
-            Entities = new[] { EntityKind.Borrower },
-        }),
-        new ShiftDefinition(ShiftId.NewManual, 3, ShiftRules.Default with
-        {
-            OrdersRequired = 5,
-            StockTarget = 4,
-            CategoryCount = 4,
-            StartingStock = 4,
-            ItemRange = 2,
-            ShuffledManual = true,
-            SecondSymptomChance = 0.6f,
-            Entities = new[] { EntityKind.Borrower },
-            EntityIntervalSeconds = 32f,
-        }),
-        new ShiftDefinition(ShiftId.PowerSaving, 5, ShiftRules.Default with
-        {
-            DurationSeconds = 165f,
-            OrdersRequired = 6,
-            StockTarget = 4,
-            CategoryCount = 4,
-            StartingStock = 5,
-            ItemRange = 2,
-            SecondSymptomChance = 0.3f,
-            Entities = new[] { EntityKind.Borrower },
-            BlackoutIntervalSeconds = 32f,
-        }),
-        new ShiftDefinition(ShiftId.TidyNeighbor, 7, ShiftRules.Default with
-        {
-            DurationSeconds = 165f,
-            OrdersRequired = 6,
-            StockTarget = 7,
-            CategoryCount = 4,
-            StartingStock = 7,
-            ShuffledManual = true,
-            SecondSymptomChance = 0.4f,
-            Entities = new[] { EntityKind.Rearranger },
-            EntityIntervalSeconds = 22f,
-        }),
-        new ShiftDefinition(ShiftId.MovingWalls, 9, ShiftRules.Default with
-        {
-            DurationSeconds = 180f,
-            OrdersRequired = 6,
-            StockTarget = 3,
-            CategoryCount = 4,
-            StartingStock = 5,
-            ItemRange = 3,
-            SignReliability = 0.6f,
-            Tape = 10,
-            SecondSymptomChance = 0.3f,
-            Entities = new[] { EntityKind.Borrower },
-            EntityIntervalSeconds = 30f,
-            HallShiftIntervalSeconds = 25f,
-        }),
-        new ShiftDefinition(ShiftId.LunchBreak, 11, ShiftRules.Default with
-        {
-            DurationSeconds = 180f,
-            OrdersRequired = 7,
-            StockTarget = 7,
-            CategoryCount = 4,
-            StartingStock = 7,
-            Tape = 10,
-            ShuffledManual = true,
-            SecondSymptomChance = 0.4f,
-            Entities = new[] { EntityKind.Gnawer, EntityKind.Borrower },
-            EntityIntervalSeconds = 22f,
-        }),
-        new ShiftDefinition(ShiftId.CarbonCopy, 13, ShiftRules.Default with
-        {
-            DurationSeconds = 180f,
-            OrdersRequired = 7,
-            StockTarget = 8,
-            CategoryCount = 5,
-            StartingStock = 8,
-            ItemRange = 2,
-            Tape = 8,
-            ShuffledManual = true,
-            SecondSymptomChance = 0.5f,
-            Entities = new[] { EntityKind.Rearranger, EntityKind.Borrower },
-            EntityIntervalSeconds = 28f,
-            DuplicateIntervalSeconds = 28f,
-        }),
-        new ShiftDefinition(ShiftId.GrandAudit, 15, ShiftRules.Default with
-        {
-            DurationSeconds = 210f,
-            OrdersRequired = 8,
-            StockTarget = 8,
-            CategoryCount = 5,
-            StartingStock = 8,
-            ItemRange = 2,
-            Tape = 12,
-            SignReliability = 0.7f,
-            ShuffledManual = true,
-            SecondSymptomChance = 0.6f,
-            OrderSeconds = 55f,
-            Entities = new[] { EntityKind.Borrower, EntityKind.Rearranger, EntityKind.Gnawer },
-            EntityIntervalSeconds = 18f,
-            MaxEntities = 2,
-            BlackoutIntervalSeconds = 50f,
-            BlackoutSeconds = 12f,
-            HallShiftIntervalSeconds = 40f,
-            DuplicateIntervalSeconds = 45f,
-        }),
+        Shift(ShiftId.FirstDay, (MinigameId.Invasion, 0), (MinigameId.Copier, 0)),
+        Shift(ShiftId.CallCenter, (MinigameId.Phone, 0), (MinigameId.Hallway, 0), (MinigameId.Demon, 0)),
+        Shift(ShiftId.NewHires, (MinigameId.Elevator, 0), (MinigameId.Impostor, 0), (MinigameId.Copier, 0)),
+        Shift(ShiftId.Furniture, (MinigameId.Chairs, 0), (MinigameId.Blackout, 0), (MinigameId.Demon, 0)),
+        Shift(ShiftId.FireDrill, (MinigameId.Fire, 0), (MinigameId.Invasion, 1), (MinigameId.Copier, 1)),
+        Shift(ShiftId.Renovation, (MinigameId.Maze, 0), (MinigameId.Impostor, 1), (MinigameId.Chairs, 1), (MinigameId.Demon, 1)),
+        Shift(ShiftId.MeetingDay, (MinigameId.Meeting, 0), (MinigameId.Elevator, 1), (MinigameId.Hallway, 1), (MinigameId.Copier, 1)),
+        Shift(ShiftId.GrandAudit, (MinigameId.Fire, 1), (MinigameId.Blackout, 1), (MinigameId.Meeting, 1), (MinigameId.Demon, 1), (MinigameId.Copier, 1)),
     };
 
     /// <summary>Stars of the whole career.</summary>
@@ -192,5 +77,8 @@ public static class ShiftCatalog
 
     /// <summary>The shift after another one, or null after the last.</summary>
     /// <param name="id">Which one.</param>
-    public static ShiftId? Next(ShiftId id) => id == Enum.GetValues<ShiftId>()[^1] ? null : id + 1;
+    public static ShiftId? Next(ShiftId id) => id == All[^1].Id ? null : id + 1;
+
+    private static ShiftDefinition Shift(ShiftId id, params (MinigameId Id, int Level)[] rounds) =>
+        new(id, new ShiftPlan(rounds.Select(round => new Round(round.Id, round.Level)).ToArray()));
 }

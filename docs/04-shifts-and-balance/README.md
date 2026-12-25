@@ -1,110 +1,77 @@
 | 🇺🇸 [en](README.md) | 🇧🇷 [pt-BR](README.pt-BR.md) | 🤖 [ai](README.ai.md) |
 |---|---|---|
 
-# 4. Shifts, stars and balance
+# 4. Shifts, stars and difficulty
 
-## One idea per shift
+## The career
 
-| # | Shift | Stars to open | Orders / stock | New idea |
-|---|---|---|---|---|
-| 1 | First Day | 0 | 2 / 4 | Pick up, catalog, store, deliver |
-| 2 | The Humming Hall | 1 | 4 / 4 | A fourth category; objects two rooms away; tape |
-| 3 | Lost and Found | 2 | 5 / 6 | The Borrower |
-| 4 | Revised Manual | 3 | 5 / 4 | Two symptoms and a shuffled manual |
-| 5 | Power Saving | 5 | 6 / 4 | Blackouts |
-| 6 | The Tidy Neighbor | 7 | 6 / 7 | The Rearranger |
-| 7 | Moving Walls | 9 | 6 / 3 | Corridors that shift, signs that lie, objects three rooms away |
-| 8 | Lunch Break | 11 | 7 / 7 | The Gnawer and repairs |
-| 9 | Carbon Copy | 13 | 7 / 8 | Impossible copies and a fifth category |
-| 10 | The Grand Audit | 15 | 8 / 8 | Everything at once |
+Every shift has 1 to 3 minigames and ends with a boss. The asterisk marks the hard version:
 
-Each row is an entry in `ShiftCatalog` that changes only what differs from `ShiftRules.Default`.
+| # | Shift | Minigames | Boss |
+|---|---|---|---|
+| 1 | First Day | Invasion | Copier |
+| 2 | Call Center | Telephone, Hallway | Demon |
+| 3 | New Hires | Elevator, Impostor | Copier |
+| 4 | Angry Furniture | Chairs, Blackout | Demon |
+| 5 | Fire Drill | Fire, Invasion* | Copier* |
+| 6 | Renovation | Maze, Impostor*, Chairs* | Demon* |
+| 7 | Meeting Day | Meeting, Elevator*, Hallway* | Copier* |
+| 8 | The Grand Audit | Fire*, Blackout*, Meeting* | Demon* and Copier* |
 
-## Stars
+Each row is an entry of `ShiftCatalog`. A minigame is always easy the first time it shows up, and the bosses take
+turns; two tests check it. Passing a shift opens the next one.
 
-1. **Orders:** deliver the required number without being fired. Without this one, there are no others.
-2. **Stock:** enough objects on the right shelf, labeled and intact.
-3. **Clean audit:** not a single discrepancy.
+## Warnings and stars
 
-The second and third pull in opposite directions: more objects mean more to protect. The best result of
-each shift counts, and shifts open by the **total** of stars. A player who is stuck can go back and polish
-an earlier shift. `The_catalog_is_complete_and_can_be_finished` guarantees that two stars per shift are
-always enough.
+- Losing a minigame is a warning, and the shift goes on.
+- Losing to a boss is one too, and **the other** boss takes its place. Nobody leaves without beating one.
+- The third warning gets you fired.
 
-## The manual
-
-An object belongs to the **first** category of the list whose symptom it shows. With the manual
-*Damp, Living, Humming, Ordinary*, something that breathes and drips is damp. With *Living* on top, the
-very same object is living.
-
-`ItemFactory` works backwards: it picks the category first and then may add a misleading symptom from
-**further down** the list. That is why every object has exactly one right answer, and the player always
-has all the information needed to find it.
-
-A wrong label is not punished on the spot. It comes back from the counter, or it ruins the audit: the
-mistake costs time, not a life.
-
-## Orders
-
-New orders ask only for categories that **exist** somewhere: on a shelf, in your hands or lost in a
-corridor. An order that nobody could fill would be a punishment for nothing. At most three are open at the
-same time, and each one that expires is a complaint. The third complaint ends the shift.
-
-## The audit
-
-| Finding | Meaning |
+| Warnings | Stars |
 |---|---|
-| Correct | Right shelf, labeled, intact |
-| Misfiled | It does not belong on that shelf (wrong label, or the Rearranger) |
-| Unregistered | On a shelf without a label (an impossible copy) |
-| Damaged | Chewed and not repaired |
-| Missing | In the register, but not on a shelf, not delivered and not in your hands |
+| 0 | 3 |
+| 1 | 2 |
+| 2 | 1 |
+| 3 | Fired |
 
-**Points** = 100 per delivery + 40 per correct object - 40 per discrepancy - 60 per complaint, never below
-zero. Example: 6 deliveries, 7 correct, 2 discrepancies and 1 complaint give 600 + 280 - 80 - 60 = 740.
+The best result of each shift counts. It is kept in `career.json`, in the data folder of the game.
 
 ## Quick shift
 
-`QuickShiftSettings.ToRules` turns the menu into a `ShiftRules`. The number of orders follows the length:
-a 3-minute shift receives about (180 - 10) / 20 = 8.5 orders and asks for 65% of them, which rounds to 6.
-Quick shifts give no stars.
+Choose a minigame or a random draw, the difficulty and whether there is a boss. In a draw, `MinigameDeck` deals the
+minigames like cards: none comes back before all the others have shown up. Quick shifts give no stars.
 
-## Balance by simulation
+## Difficulty measured by bots
 
-`ManagerBot` plays through the same `ManagerCommand` as a person. Three profiles differ in how long they
-think, how often they misread two symptoms, take a wrong door or overlook an entity. This is the share of
-200 shifts passed and, in parentheses, the average stars:
+Three simple bots played 300 games of each minigame. They differ in reaction time and attention. The table shows how
+many they won (weak / medium / strong):
 
-| Shift | Weak | Medium | Strong |
+| Minigame | What to do | Easy | Hard |
 |---|---|---|---|
-| First Day | 100% (2.37) | 100% (2.92) | 100% (2.98) |
-| The Humming Hall | 99% (2.25) | 100% (2.68) | 100% (2.84) |
-| Lost and Found | 98% (1.02) | 99% (1.86) | 99% (2.83) |
-| Revised Manual | 80% (0.91) | 98% (1.63) | 97% (2.44) |
-| Power Saving | 74% (0.79) | 95% (1.36) | 99% (2.38) |
-| The Tidy Neighbor | 86% (1.18) | 95% (1.89) | 99% (2.85) |
-| Moving Walls | 74% (0.82) | 95% (1.64) | 98% (2.35) |
-| Lunch Break | 66% (0.70) | 94% (1.52) | 99% (2.86) |
-| Carbon Copy | 56% (0.58) | 84% (1.43) | 91% (2.42) |
-| The Grand Audit | 33% (0.33) | 73% (0.99) | 90% (2.19) |
+| Invasion | Do not let them take the mug | 100% / 100% / 100% | 95% / 100% / 100% |
+| Hallway | Get what is at the end and outrun the dark | 99% / 100% / 100% | 50% / 93% / 99% |
+| Impostor | Find and stamp the living object, 3 times | 87% / 99% / 100% | 92% / 100% / 100% |
+| Blackout | What you light stands still; hold out | 100% / 100% / 100% | 93% / 98% / 98% |
+| Telephone | Answer the phone without teeth | 70% / 96% / 100% | 23% / 73% / 100% |
+| Chairs | Make the chairs crash into each other | 93% / 95% / 94% | 86% / 92% / 90% |
+| Elevator | Stamp whoever is not human | 61% / 84% / 99% | 35% / 65% / 94% |
+| Fire | Stamp the flames before they take the room | 100% / 100% / 100% | 49% / 63% / 94% |
+| Maze | Find 3 green doors; the walls move | 26% / 100% / 100% | 9% / 100% / 100% |
+| Endless meeting | Dodge the words until the end | 88% / 95% / 97% | 74% / 88% / 94% |
+| Boss: Copier | Follow the real one and stamp it, twice | 93% / 98% / 100% | 75% / 93% / 98% |
+| Boss: Demon | Steal the mug; freeze when he looks | 78% / 100% / 100% | 15% / 100% / 100% |
 
 How to read it:
 
-- The first shift is safe for anybody; the last one still stops a weak player two times out of three.
-- Passing is within reach of a medium player everywhere. The **stars** are what separates players.
-- The bots know where the objects are and see in the dark. People do not, so Power Saving and Moving
-  Walls are harder than the table says. The strong bot is a ceiling, not a target.
-
-One lesson from the first runs: the strong bot idled half of the shift. It kept choosing the closest of two
-equally distant rooms, and the answer changed with each step. A simulation is only as good as its bots, so
-look at what they do before trusting their numbers.
-
-`BalanceTests` repeats a small version of this with every `dotnet test`. No human playtest data exists yet.
+- The bots tell if a minigame is possible and if the hard version is really harder. They do not tell if it is fun. An
+  earlier version of this game had a first shift that every bot finished and that confused the first person who
+  played it.
+- In Blackout they see in the dark, so a person loses more often than the table shows.
+- In Maze the weak bot stops on purpose every few steps. The bot is lost, not the maze.
 
 ## Debug mode
 
-In Debug builds (the default of `dotnet run`), **F9** passes the shift and **F10** gets you fired. Both go
-through the normal end, so the report, the stars and the save are real. To start over, use **Reset career
-progress** on the career screen.
+In Debug builds (the default of `dotnet run`), **F9** wins the current minigame and **F10** loses it. The result goes
+through the normal path, so warnings, stars and the save are real. To start over, use **Reset career progress**.
 
-Previous: [3. How-to recipes](../03-how-to/README.md) · Next: [5. Audio](../05-audio/README.md)
+Previous: [3. How-to](../03-how-to/README.md) · Next: [5. Audio](../05-audio/README.md)

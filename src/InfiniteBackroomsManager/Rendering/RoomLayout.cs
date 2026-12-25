@@ -21,14 +21,6 @@ public static class RoomLayout
     /// <param name="roomPoint">Point in room pixels.</param>
     public static Vector2 ToScreen(NVector2 roomPoint) => new(Origin.X + roomPoint.X, Origin.Y + roomPoint.Y);
 
-    /// <summary>Screen rectangle of a cell.</summary>
-    /// <param name="cell">Grid position.</param>
-    public static Rectangle CellBounds(Cell cell) => new(
-        (int)(Origin.X + cell.Column * RoomMap.CellSize),
-        (int)(Origin.Y + cell.Row * RoomMap.CellSize),
-        (int)RoomMap.CellSize,
-        (int)RoomMap.CellSize);
-
     /// <summary>Screen area covered by the room.</summary>
     public static Rectangle Bounds => new((int)Origin.X, (int)Origin.Y, (int)RoomMap.Width, (int)RoomMap.Height);
 }

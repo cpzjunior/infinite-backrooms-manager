@@ -4,13 +4,8 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using InfiniteBackroomsManager.Audio;
-using InfiniteBackroomsManager.Core;
-using InfiniteBackroomsManager.Core.Entities;
 using InfiniteBackroomsManager.Core.Events;
-using InfiniteBackroomsManager.Core.Halls;
 using InfiniteBackroomsManager.Core.Shifts;
-using InfiniteBackroomsManager.Core.Stock;
-using InfiniteBackroomsManager.Input;
 using InfiniteBackroomsManager.Localization;
 using InfiniteBackroomsManager.Rendering;
 using InfiniteBackroomsManager.Scenes;
@@ -92,22 +87,11 @@ public class LocalizationTests
         // Many keys are built at runtime from enum names (e.g. $"shift.{shift}"), so a typo or
         // a new enum value would only show up as [missing.key] on screen. This test lists them all.
         var keys = new List<string>();
-        foreach (var shift in Enum.GetValues<ShiftId>())
-        {
-            keys.AddRange(new[] { $"shift.{shift}", $"shift.{shift}.description", $"shift.{shift}.help", $"intro.{shift}", $"outro.{shift}" });
-        }
-
-        keys.AddRange(Enum.GetValues<Category>().SelectMany(category => new[] { $"category.{category}", $"symptom.{category}" }));
-        keys.AddRange(Enum.GetValues<ObjectKind>().Select(kind => $"object.{kind}"));
-        keys.AddRange(Enum.GetValues<EntityKind>().Select(kind => $"entity.{kind}"));
-        keys.AddRange(Sides.All.Select(side => $"side.{side}"));
-        keys.AddRange(Enum.GetValues<DenialReason>().Select(reason => $"denied.{reason}"));
-        keys.AddRange(Enum.GetValues<InteractionKind>().Where(kind => kind is not (InteractionKind.None or InteractionKind.Denied)).Select(kind => $"use.{kind}"));
-        keys.AddRange(Enum.GetValues<VisitorLevel>().Select(level => $"visitors.{level}"));
+        keys.AddRange(Enum.GetValues<ShiftId>().SelectMany(shift => new[] { $"shift.{shift}", $"shift.{shift}.help" }));
+        keys.AddRange(Enum.GetValues<MinigameId>().SelectMany(id => new[] { $"mini.{id}", $"mini.{id}.help", $"mini.{id}.won", $"mini.{id}.lost" }));
+        keys.AddRange(Enumerable.Range(0, MeetingGame.WordCount).Select(index => $"mini.word.{index}"));
         keys.AddRange(Enum.GetValues<ThemeId>().Select(theme => $"theme.{theme}"));
-        keys.AddRange(Enum.GetValues<ControlScheme>().SelectMany(scheme => new[] { ControlSchemes.NameKey(scheme), ControlSchemes.HelpKey(scheme) }));
         keys.AddRange(new[] { "capture.screenshotSaved", "capture.recordingStarted", "capture.videoSaved", "capture.ffmpegMissing", "capture.failed" });
-        keys.AddRange(new[] { "outro.quick", "outro.failed", "outro.fired", "career.needs.one", "career.locked.help.one" });
 
         var table = Table(LanguageCatalog.English.Code);
         var missing = keys.Where(key => !table.ContainsKey(key)).ToArray();
@@ -138,7 +122,7 @@ public class LocalizationTests
         localizer.SetLanguage("pt-BR");
 
         Assert.Equal("Turno rápido", localizer.Get("menu.quickShift"));
-        Assert.Equal("Turno 3", localizer.Format("intro.shift", 3));
+        Assert.Equal("Minijogos vencidos: 2 de 3", localizer.Format("mini.result", 2, 3));
         Assert.Equal("Elige tu idioma", localizer.GetIn("es", "language.choose"));
     }
 
@@ -155,21 +139,21 @@ public class LocalizationTests
     }
 
     [Fact]
-    public void Memos_help_and_remarks_fit_their_panels_in_every_language()
+    public void Wrapped_texts_fit_their_panels_in_every_language()
     {
         foreach (var language in LanguageCatalog.All)
         {
             foreach (var (key, text) in Table(language.Code))
             {
-                var lines = key switch
+                var (lines, limit) = key switch
                 {
-                    _ when key.StartsWith("intro.") && Enum.TryParse<ShiftId>(key[6..], out _) => (Lines(text, ShiftIntroScene.TextWidth, ShiftIntroScene.MemoScale), ShiftIntroScene.MemoLines),
-                    _ when key.StartsWith("shift.") && key.EndsWith(".help") => (Lines(text, ShiftIntroScene.TextWidth, ShiftIntroScene.HelpScale), ShiftIntroScene.HelpLines),
-                    _ when key.StartsWith("outro.") => (Lines(text, ResultScene.RemarkWidth, ResultScene.RemarkScale), 3),
+                    _ when key.StartsWith("shift.") && key.EndsWith(".help") => (Lines(text, CareerScene.CardTextWidth, 0.65f), 3),
+                    "career.stars" => (Lines(text, CareerScene.CardTextWidth, 0.55f), 2),
+                    _ when key.StartsWith("mini.end.") => (Lines(text, 700f, 0.65f), 2),
                     _ => (0, 0),
                 };
 
-                Assert.True(lines.Item1 <= lines.Item2, $"{language.Code}: '{key}' needs {lines.Item1} lines.");
+                Assert.True(lines <= limit, $"{language.Code}: '{key}' needs {lines} lines.");
             }
         }
     }
@@ -177,65 +161,34 @@ public class LocalizationTests
     [Fact]
     public void Single_line_texts_fit_in_every_language()
     {
-        // Widest room for each group of texts: (start of the key, text size, pixels).
-        var limits = new (string Prefix, float Scale, float Width)[]
+        // Widest room for each group of texts: (start of the key, end of the key, text size, pixels).
+        var limits = new (string Prefix, string Suffix, float Scale, float Width)[]
         {
-            ("hud.", ShiftHud.CaptionScale, ShiftHud.CaptionWidth),
-            ("category.", ShiftHud.OrderScale, ShiftHud.OrderWidth),
-            ("category.", 0.48f, 142f),
-            ("symptom.", 0.55f, 430f),
-            ("form.manual", 0.55f, 500f),
-            ("form.hint", 0.5f, 790f),
-            ("object.", 0.6f, 226f),
-            ("result.star.", 0.55f, 262f),
-            ("control.", 0.7f, 1240f),
-            ("goal.", 0.55f, 410f),
-            ("banner.", 0.62f, 700f),
-            ("denied.", 0.55f, 700f),
+            ("mini.", ".help", MinigameScene.HelpScale, MinigameScene.HelpWidth),
+            ("mini.", ".won", 0.95f, 1240f),
+            ("mini.", ".lost", 0.95f, 1240f),
+            ("mini.controls", "", 0.7f, 1240f),
+            ("mini.result", "", 0.8f, 740f),
+            ("mini.word.", "", MinigameArt.WordScale, 2f * MeetingGame.WordHalfWidth),
+
+            // The menu leaves 24 pixels on each side; the stars start 300 pixels from the center.
+            ("shift.", "", CareerScene.RowTextScale, CareerScene.RowWidth - 48f - 90f),
         };
         foreach (var language in LanguageCatalog.All)
         {
             foreach (var (key, text) in Table(language.Code))
             {
-                foreach (var (_, scale, width) in limits.Where(limit => key.StartsWith(limit.Prefix)))
+                foreach (var limit in limits.Where(limit => key.StartsWith(limit.Prefix) && key.EndsWith(limit.Suffix) && !(limit.Suffix.Length == 0 && key.EndsWith(".help"))))
                 {
-                    Assert.True(text.Length * UiCharacterWidth * scale <= width, $"{language.Code}: '{key}' is too long.");
+                    var number = limit.Prefix == "shift." ? 3 : 0;
+                    Assert.True((text.Length + number) * UiCharacterWidth * limit.Scale <= limit.Width, $"{language.Code}: '{key}' is too long.");
                 }
             }
         }
     }
 
-    [Fact]
-    public void Shift_names_do_not_touch_the_stars_they_need_in_any_language()
-    {
-        // The menu leaves 24 pixels on each side of a row; the two texts need a gap between them.
-        const float room = CareerScene.RowWidth - 2f * 24f - 24f;
-        foreach (var language in LanguageCatalog.All)
-        {
-            var text = LoadLocalizer(language.Code);
-            foreach (var shift in ShiftCatalog.All.Where(shift => shift.StarsToUnlock > 0))
-            {
-                var characters = 4 + text.Get($"shift.{shift.Id}").Length + text.Format(CareerScene.StarsKey("career.needs", shift.StarsToUnlock), shift.StarsToUnlock).Length;
-
-                Assert.True(characters * UiCharacterWidth * CareerScene.RowTextScale <= room, $"{language.Code}: the row of {shift.Id} is too long.");
-            }
-        }
-    }
-
-    [Fact]
-    public void One_star_is_singular()
-    {
-        var text = LoadLocalizer("pt-BR");
-
-        Assert.Equal("Exige 1 estrela", text.Format(CareerScene.StarsKey("career.needs", 1), 1));
-        Assert.Equal("Exige 3 estrelas", text.Format(CareerScene.StarsKey("career.needs", 3), 3));
-    }
-
     /// <summary>Width of every character of the UI font at scale 1: Anonymous Pro is monospaced.</summary>
     private const float UiCharacterWidth = 20f;
-
-    /// <summary>Height of a line of the UI font at scale 1.</summary>
-    private const float UiLineSpacing = 37f;
 
     private static int Lines(string text, float width, float scale) =>
         Renderer.WrapLines(text, width, line => line.Length * UiCharacterWidth * scale).Count;
@@ -268,7 +221,6 @@ public class JsonFileStoreTests : IDisposable
 
         Assert.Null(settings.Language);
         Assert.Equal(80, settings.MasterVolume);
-        Assert.Equal(ControlScheme.Keyboard, settings.Control);
     }
 
     [Fact]
@@ -280,13 +232,12 @@ public class JsonFileStoreTests : IDisposable
             Language = "de",
             MasterVolume = 30,
             MusicVolume = 10,
-            Control = ControlScheme.Gamepad,
             Theme = ThemeId.Paper,
             VisualEffects = false,
         };
-        original.QuickShift.Minutes = 5;
-        original.QuickShift.Visitors = VisitorLevel.Crowded;
-        original.QuickShift.Phenomena = true;
+        original.QuickShift.Minigame = MinigameId.Maze;
+        original.QuickShift.IsHard = true;
+        original.QuickShift.HasBoss = false;
         store.Save(original);
 
         var loaded = store.Load();
@@ -294,12 +245,11 @@ public class JsonFileStoreTests : IDisposable
         Assert.Equal("de", loaded.Language);
         Assert.Equal(30, loaded.MasterVolume);
         Assert.Equal(10, loaded.MusicVolume);
-        Assert.Equal(ControlScheme.Gamepad, loaded.Control);
         Assert.Equal(ThemeId.Paper, loaded.Theme);
         Assert.False(loaded.VisualEffects);
-        Assert.Equal(5, loaded.QuickShift.Minutes);
-        Assert.Equal(VisitorLevel.Crowded, loaded.QuickShift.Visitors);
-        Assert.True(loaded.QuickShift.Phenomena);
+        Assert.Equal(MinigameId.Maze, loaded.QuickShift.Minigame);
+        Assert.True(loaded.QuickShift.IsHard);
+        Assert.False(loaded.QuickShift.HasBoss);
     }
 
     [Fact]
@@ -317,14 +267,14 @@ public class JsonFileStoreTests : IDisposable
         Directory.CreateDirectory(_directory);
         File.WriteAllText(
             FilePath("settings.json"),
-            """{ "Language": "klingon", "MasterVolume": 400, "SfxVolume": -3, "QuickShift": { "Minutes": 99 } }""");
+            """{ "Language": "klingon", "MasterVolume": 400, "SfxVolume": -3, "Control": "Gamepad", "QuickShift": { "Minutes": 4, "Count": 99 } }""");
 
         var settings = SettingsStore().Load();
 
         Assert.Null(settings.Language);
         Assert.Equal(100, settings.MasterVolume);
         Assert.Equal(0, settings.SfxVolume);
-        Assert.Equal(QuickShiftSettings.MaxMinutes, settings.QuickShift.Minutes);
+        Assert.Equal(QuickShiftSettings.MaxCount, settings.QuickShift.Count);
     }
 
     [Fact]
@@ -332,7 +282,7 @@ public class JsonFileStoreTests : IDisposable
     {
         var store = new JsonFileStore<CareerProgress>(FilePath("career.json"), career => career.Sanitize());
         var career = new CareerProgress();
-        career.Record(ShiftId.FirstDay, new ShiftResult(EndCause.ClockedOut, 3, 2, 4, 0, new AuditReport(4, 0, 0, 0, 1)));
+        career.Record(ShiftId.FirstDay, 2);
         store.Save(career);
 
         var loaded = store.Load();

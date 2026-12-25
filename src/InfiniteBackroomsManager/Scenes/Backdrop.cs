@@ -9,14 +9,14 @@ namespace InfiniteBackroomsManager.Scenes;
 
 /// <summary>
 /// Dim animation behind the menus: wallpaper, a lamp that fails now and then, and the whole game
-/// in one line at the bottom, where the entities carry the stock away and the manager runs after them.
+/// in one line at the bottom, where the entities carry the mug away and the manager runs after them.
 /// </summary>
 public sealed class Backdrop
 {
     private const float Speed = 80f;
     private const float Opacity = 0.6f;
 
-    private static readonly StockItem Loot = new(1, ObjectKind.Lamp, Symptoms.Hums, Category.Humming) { Label = Category.Humming };
+    private static readonly StockItem Loot = new(1, ObjectKind.Mug);
 
     private readonly int _width;
     private readonly int _height;

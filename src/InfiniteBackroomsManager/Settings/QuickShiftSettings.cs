@@ -1,106 +1,56 @@
 using System;
-using InfiniteBackroomsManager.Core.Entities;
+using System.Collections.Generic;
+using System.Linq;
 using InfiniteBackroomsManager.Core.Shifts;
 
 namespace InfiniteBackroomsManager.Settings;
 
-/// <summary>How often entities visit in a quick shift.</summary>
-public enum VisitorLevel
-{
-    /// <summary>Nobody comes.</summary>
-    None,
-
-    /// <summary>One now and then.</summary>
-    Few,
-
-    /// <summary>As in the career.</summary>
-    Normal,
-
-    /// <summary>Two at a time, and faster.</summary>
-    Crowded,
-}
-
-/// <summary>
-/// Choices of the quick shift screen. They never touch the career, otherwise its stars could be
-/// earned the easy way.
-/// </summary>
+/// <summary>What the player chose on the quick shift screen. Saved with the settings.</summary>
 public sealed class QuickShiftSettings
 {
-    /// <summary>Shortest shift, in minutes.</summary>
-    public const int MinMinutes = 2;
+    /// <summary>Most minigames in a draw.</summary>
+    public const int MaxCount = 3;
 
-    /// <summary>Longest shift, in minutes.</summary>
-    public const int MaxMinutes = 6;
+    /// <summary>The minigame to play, or null to draw them.</summary>
+    public MinigameId? Minigame { get; set; }
 
-    /// <summary>Fewest categories.</summary>
-    public const int MinCategories = 3;
+    /// <summary>Minigames to draw. It only matters when none was chosen.</summary>
+    public int Count { get; set; } = 2;
 
-    /// <summary>Most categories.</summary>
-    public const int MaxCategories = 5;
+    /// <summary>True for the hard version.</summary>
+    public bool IsHard { get; set; }
 
-    /// <summary>Farthest distance of the objects, in rooms.</summary>
-    public const int MaxRange = 3;
+    /// <summary>True to end with a boss.</summary>
+    public bool HasBoss { get; set; } = true;
 
-    /// <summary>Length of the shift, in minutes.</summary>
-    public int Minutes { get; set; } = 3;
-
-    /// <summary>Categories in use.</summary>
-    public int Categories { get; set; } = 4;
-
-    /// <summary>How far away objects appear, in rooms.</summary>
-    public int Range { get; set; } = 1;
-
-    /// <summary>How often entities visit.</summary>
-    public VisitorLevel Visitors { get; set; } = VisitorLevel.Normal;
-
-    /// <summary>Objects with two symptoms and a shuffled manual.</summary>
-    public bool TrickyObjects { get; set; }
-
-    /// <summary>Blackouts, moving corridors, lying signs and impossible copies.</summary>
-    public bool Phenomena { get; set; }
-
-    /// <summary>Turns the menu choices into the numbers a shift understands.</summary>
-    public ShiftRules ToRules()
+    /// <summary>Turns the choices into a shift.</summary>
+    /// <param name="deck">Where drawn minigames and bosses come from.</param>
+    /// <returns>The minigames in order.</returns>
+    public ShiftPlan ToPlan(MinigameDeck deck)
     {
-        var rules = ShiftRules.Default;
-        var duration = Minutes * 60f;
-
-        // The goals follow the length, so a longer shift is not simply an easier one: about two
-        // thirds of the orders that will arrive.
-        var orders = (duration - rules.FirstOrderSeconds) / rules.OrderIntervalSeconds;
-        return rules with
+        var ids = new List<MinigameId>();
+        if (Minigame is { } chosen)
         {
-            DurationSeconds = duration,
-            OrdersRequired = (int)MathF.Round(orders * 0.65f),
-            StockTarget = Categories + 2,
-            StartingStock = Categories + 1,
-            CategoryCount = Categories,
-            ItemRange = Range,
-            Tape = 10,
-            ShuffledManual = TrickyObjects,
-            SecondSymptomChance = TrickyObjects ? 0.5f : 0f,
-            Entities = Visitors == VisitorLevel.None ? Array.Empty<EntityKind>() : Enum.GetValues<EntityKind>(),
-            EntityIntervalSeconds = Visitors switch
-            {
-                VisitorLevel.Few => 40f,
-                VisitorLevel.Crowded => 14f,
-                _ => 24f,
-            },
-            MaxEntities = Visitors == VisitorLevel.Crowded ? 2 : 1,
-            EntitySpeedFactor = Visitors == VisitorLevel.Crowded ? 1.15f : 1f,
-            SignReliability = Phenomena ? 0.7f : 1f,
-            BlackoutIntervalSeconds = Phenomena ? 45f : 0f,
-            HallShiftIntervalSeconds = Phenomena ? 35f : 0f,
-            DuplicateIntervalSeconds = Phenomena ? 40f : 0f,
-        };
+            ids.Add(chosen);
+        }
+        else
+        {
+            ids.AddRange(deck.Deal(Count));
+        }
+
+        // Whoever chose a boss already has one.
+        if (HasBoss && !Minigames.IsBoss(ids[^1]))
+        {
+            ids.Add(deck.NextBoss());
+        }
+
+        return new ShiftPlan(ids.Select(id => new Round(id, IsHard ? 1 : 0)).ToArray());
     }
 
-    /// <summary>Brings every value back into its valid range.</summary>
+    /// <summary>Repairs values that a hand-edited file may have.</summary>
     public void Sanitize()
     {
-        Minutes = Math.Clamp(Minutes, MinMinutes, MaxMinutes);
-        Categories = Math.Clamp(Categories, MinCategories, MaxCategories);
-        Range = Math.Clamp(Range, 1, MaxRange);
-        Visitors = Enum.IsDefined(Visitors) ? Visitors : VisitorLevel.Normal;
+        Minigame = Minigame is { } id && Enum.IsDefined(id) ? id : null;
+        Count = Math.Clamp(Count, 1, MaxCount);
     }
 }

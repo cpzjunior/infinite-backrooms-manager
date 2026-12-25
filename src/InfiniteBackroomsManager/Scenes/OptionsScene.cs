@@ -18,7 +18,6 @@ public sealed class OptionsScene : Scene
 
     private readonly IScene _returnTo;
     private readonly Menu _menu;
-    private readonly MenuItem _controlItem;
     private readonly MenuItem _effectsItem;
 
     /// <summary>Builds the options menu.</summary>
@@ -29,13 +28,6 @@ public sealed class OptionsScene : Scene
     {
         _returnTo = returnTo;
         var settings = services.Settings;
-
-        _controlItem = new ChoiceItem<ControlScheme>(
-            () => Text.Get("options.control"),
-            Enum.GetValues<ControlScheme>(),
-            () => settings.Control,
-            Services.SetControl,
-            FormatScheme);
 
         _effectsItem = new ChoiceItem<bool>(
             () => Text.Get("options.visualEffects"),
@@ -63,7 +55,6 @@ public sealed class OptionsScene : Scene
                 () => Text.Get("options.sfxVolume"),
                 () => settings.SfxVolume,
                 value => Services.SetVolumes(settings.MasterVolume, settings.MusicVolume, value)))
-            .Add(_controlItem)
             .Add(new ChoiceItem<bool>(
                 () => Text.Get("options.display"),
                 OnOff,
@@ -106,17 +97,7 @@ public sealed class OptionsScene : Scene
             return Text.Get("options.visualEffects.help");
         }
 
-        return Text.Get(ControlSchemes.HelpKey(Services.Settings.Control));
-    }
-
-    /// <summary>Name of a control scheme, with a warning when the gamepad is unplugged.</summary>
-    private string FormatScheme(ControlScheme scheme)
-    {
-        var name = Text.Get(ControlSchemes.NameKey(scheme));
-
-        return scheme == ControlScheme.Gamepad && !Input.IsGamePadConnected
-            ? Text.Format("control.disconnected", name)
-            : name;
+        return Text.Get("mini.controls");
     }
 
     /// <summary>"On" or "Off" in the current language.</summary>

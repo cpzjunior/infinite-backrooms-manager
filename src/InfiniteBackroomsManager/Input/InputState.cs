@@ -77,10 +77,10 @@ public sealed class InputState
     /// <summary>Erase the last typed character.</summary>
     public bool Erase => Pressed(Keys.Back);
 
-    /// <summary>Debug only: pass the shift at once (F9).</summary>
+    /// <summary>Debug only: win the current minigame at once (F9).</summary>
     public bool DebugForceWin => Pressed(Keys.F9);
 
-    /// <summary>Debug only: get fired at once (F10).</summary>
+    /// <summary>Debug only: lose the current minigame at once (F10).</summary>
     public bool DebugForceLoss => Pressed(Keys.F10);
 
     /// <summary>Save a screenshot of the game screen: F2.</summary>

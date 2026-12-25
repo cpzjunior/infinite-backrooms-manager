@@ -1,6 +1,4 @@
 using System;
-using System.Globalization;
-using InfiniteBackroomsManager.Core.Halls;
 using InfiniteBackroomsManager.Rendering;
 using Microsoft.Xna.Framework;
 
@@ -64,30 +62,5 @@ public static class ScreenDrawing
             var color = i < earned ? renderer.Theme.Accent : renderer.Theme.Line;
             DrawStar(renderer, left + new Vector2(i * step, 0f), radius, color);
         }
-    }
-
-    /// <summary>A time as minutes and seconds, such as "1:05" (rounded up, like a countdown).</summary>
-    /// <param name="seconds">Time in seconds.</param>
-    public static string Clock(float seconds)
-    {
-        var whole = (int)MathF.Ceiling(MathF.Max(0f, seconds));
-        return $"{whole / 60}:{(whole % 60).ToString("00", CultureInfo.InvariantCulture)}";
-    }
-
-    /// <summary>An arrow that points at a side.</summary>
-    /// <param name="renderer">Where to draw.</param>
-    /// <param name="center">Center of the arrow.</param>
-    /// <param name="side">Where it points.</param>
-    /// <param name="size">Half of its length.</param>
-    /// <param name="color">Color.</param>
-    public static void DrawArrow(Renderer renderer, Vector2 center, Side side, float size, Color color)
-    {
-        var direction = side.ToVector();
-        var forward = new Vector2(direction.X, direction.Y) * size;
-        var across = new Vector2(-forward.Y, forward.X);
-        var thickness = size * 0.38f;
-        renderer.DrawLine(center - forward, center + forward * 0.9f, thickness, color);
-        renderer.DrawLine(center + forward, center + across * 0.75f + forward * 0.15f, thickness, color);
-        renderer.DrawLine(center + forward, center - across * 0.75f + forward * 0.15f, thickness, color);
     }
 }

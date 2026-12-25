@@ -23,23 +23,20 @@ Exemplo: `Generate(420f, 640f, 0.08f, Waveform.Triangle, 0.38f)`, pegar um objet
 
 | Som | Receita | Sensação |
 |---|---|---|
-| `PickUp`, `Store` | Triângulos curtos, subindo e descendo | Mãos trabalhando |
-| `Label` | Triângulo, 720 a 900 Hz, 100 ms | O clique de uma caneta |
-| `Deliver` | Triângulo, 523 a 1046 Hz, 300 ms | Uma oitava de alívio |
-| `Returned`, `Complaint` | Descendo | Papelada |
-| `OrderArrives` | Triângulo, quase fixo em 880 Hz | Campainha de balcão |
-| `Alarm` | Quadrada, 620 a 410 Hz, 400 ms | Largue tudo e corra |
+| `PickUp` | Triângulo curto, 420 a 640 Hz | Peguei |
+| `Deliver` | Triângulo, 523 a 1046 Hz, 300 ms | Uma oitava de alívio: telefone certo, porta achada |
+| `Denied` | Triângulo grave, 90 ms | Esse não |
+| `Alarm` | Quadrada, 620 a 410 Hz, 400 ms | Levaram a caneca; os telefones tocam |
 | `Trouble` | Quadrada, 340 a 180 Hz | Tarde demais |
+| `Complaint` | Quadrada, 260 a 150 Hz | O Demônio se virou |
 | `Stamp`, `StampHit` | Muito grave, muito curto | Borracha no papel; borracha na testa |
-| `LightsOut` | Triângulo, 300 a 60 Hz, 600 ms | Um gerador que morre |
+| `Door` | Triângulo, 90 a 160 Hz, 700 ms | O elevador chegou |
+| `WakeUp` | Triângulo, 180 a 720 Hz, 450 ms | Algo abre o olho |
 | `HallsShift` | Triângulo, 70 a 48 Hz, 900 ms | O prédio se vira dormindo |
+| `Countdown`, `Go` | 440 Hz e 880 Hz | Três, dois, um, já |
 
-O som importa mais aqui do que na maioria dos jogos: sem mapa e com entidades agindo em salas que você não
-vê, o alarme é a única coisa que alcança você em qualquer lugar. Por isso ele é áspero, desce e não se parece
-com nenhum outro.
-
-`Trouble` serve a três desgraças. A altura muda na hora de tocar (`AudioService.Play(cue, pitch)`): mais aguda
-para o Arrumador, mais grave para o Roedor.
+A altura muda na hora de tocar (`AudioService.Play(cue, pitch)`): o mesmo `HallsShift` serve à escuridão que acorda
+e, mais agudo, às paredes do labirinto. O carimbo varia um pouco a cada golpe, para não cansar.
 
 ## A música
 
@@ -67,4 +64,4 @@ jogo.
 
 `MusicService` a toca nos menus e na pausa, abaixa durante os turnos e continua de onde parou.
 
-Anterior: [4. Turnos, estrelas e balanceamento](../04-shifts-and-balance/README.pt-BR.md) · Voltar ao [README](../../README.pt-BR.md)
+Anterior: [4. Expedientes, estrelas e dificuldade](../04-shifts-and-balance/README.pt-BR.md) · Voltar ao [README](../../README.pt-BR.md)

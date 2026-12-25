@@ -6,27 +6,29 @@ using Microsoft.Xna.Framework;
 
 namespace InfiniteBackroomsManager.Scenes;
 
-/// <summary>
-/// The career: one row per shift with its stars, a card about the highlighted one and the reset
-/// option. Locked shifts show how many stars they need.
-/// </summary>
+/// <summary>The eight shifts, their stars and a card that tells what waits in the highlighted one.</summary>
 public sealed class CareerScene : Scene
 {
-    /// <summary>Width of a shift row.</summary>
+    /// <summary>Width of a row of the list.</summary>
     internal const float RowWidth = 680f;
 
-    /// <summary>Text size of a shift row.</summary>
+    /// <summary>Text size of a row of the list.</summary>
     internal const float RowTextScale = 0.72f;
 
+    /// <summary>Widest line of the card.</summary>
+    internal const float CardTextWidth = 430f;
+
     private const float MenuTop = 104f;
-    private const float RowHeight = 44f;
+    private const float RowHeight = 50f;
     private const float ConfirmSeconds = 3f;
+
+    private static readonly Color BossColor = new(255, 110, 96);
 
     private readonly IScene _back;
     private readonly Menu _menu;
     private float _resetConfirm;
 
-    /// <summary>Builds the list.</summary>
+    /// <summary>Builds the list from the catalog.</summary>
     /// <param name="services">Shared game services.</param>
     /// <param name="back">Scene to go back to.</param>
     public CareerScene(GameServices services, IScene back)
@@ -38,7 +40,7 @@ public sealed class CareerScene : Scene
         for (var i = 0; i < ShiftCatalog.All.Count; i++)
         {
             var id = ShiftCatalog.All[i].Id;
-            _menu.Add(new ButtonItem(() => Name(id), () => Services.Scenes.Switch(new ShiftIntroScene(Services, id, this)), () => Status(id), () => Services.Career.IsUnlocked(id)));
+            _menu.Add(new ButtonItem(() => Name(id), () => Start(id), enabled: () => Services.Career.IsUnlocked(id)));
             if (Services.Career.IsUnlocked(id))
             {
                 selected = i;
@@ -51,14 +53,6 @@ public sealed class CareerScene : Scene
         // The newest open shift is where the player most likely wants to go.
         _menu.Select(selected);
     }
-
-    /// <summary>
-    /// Key of a text with a number of stars. "1 star" is a text of its own (<c>.one</c>), because the
-    /// noun changes in all five languages.
-    /// </summary>
-    /// <param name="key">Key of the plural text.</param>
-    /// <param name="stars">How many stars.</param>
-    internal static string StarsKey(string key, int stars) => stars == 1 ? key + ".one" : key;
 
     /// <inheritdoc />
     public override void Update(float deltaSeconds)
@@ -88,7 +82,7 @@ public sealed class CareerScene : Scene
         ScreenDrawing.DrawFooter(renderer, Text.Get("menu.hint"), 640f);
     }
 
-    /// <summary>The right-hand card: what the highlighted shift is about, and its record.</summary>
+    /// <summary>The right-hand card: the minigames of the highlighted shift, with the bosses in red.</summary>
     private void DrawCard(Renderer renderer)
     {
         var theme = renderer.Theme;
@@ -103,7 +97,7 @@ public sealed class CareerScene : Scene
         var index = _menu.SelectedIndex;
         if (index >= ShiftCatalog.All.Count)
         {
-            renderer.DrawWrapped(font, Text.Get(index == ShiftCatalog.All.Count ? "career.reset.help" : "career.help"), centerX, 210f, 430f, theme.TextDim, 0.65f);
+            renderer.DrawWrapped(font, Text.Get(index == ShiftCatalog.All.Count ? "career.reset.help" : "career.help"), centerX, 210f, CardTextWidth, theme.TextDim, 0.65f);
             return;
         }
 
@@ -111,34 +105,25 @@ public sealed class CareerScene : Scene
         renderer.DrawText(font, Name(shift.Id), new Vector2(centerX, 190f), theme.Accent, TextAlign.Center, 0.85f);
         if (!Services.Career.IsUnlocked(shift.Id))
         {
-            renderer.DrawWrapped(font, Text.Format(StarsKey("career.locked.help", shift.StarsToUnlock), shift.StarsToUnlock), centerX, 250f, 430f, theme.TextDim, 0.65f);
+            renderer.DrawWrapped(font, Text.Get("career.locked"), centerX, 250f, CardTextWidth, theme.TextDim, 0.65f);
             return;
         }
 
-        var y = 240f + renderer.DrawWrapped(font, Text.Get($"shift.{shift.Id}.description"), centerX, 240f, 430f, theme.Text, 0.65f) + 24f;
-        foreach (var line in ShiftIntroScene.Goals(Text, shift.Rules))
+        var y = 240f + renderer.DrawWrapped(font, Text.Get($"shift.{shift.Id}.help"), centerX, 240f, CardTextWidth, theme.Text, 0.65f) + 24f;
+        foreach (var round in shift.Plan.Rounds)
         {
-            ScreenDrawing.DrawStar(renderer, new Vector2(796f, y + 11f), 9f, theme.Accent);
-            renderer.DrawText(font, line, new Vector2(814f, y), theme.Text, TextAlign.Left, 0.55f);
-            y += 30f;
+            var isBoss = Minigames.IsBoss(round.Id);
+            renderer.DrawText(font, Text.Get($"mini.{round.Id}"), new Vector2(centerX, y), isBoss ? BossColor : theme.Accent, TextAlign.Center, 0.65f);
+            y += 32f;
         }
 
-        var record = Services.Career.RecordOf(shift.Id);
-        if (record.Attempts > 0)
-        {
-            renderer.DrawText(font, Text.Format("career.best", record.BestPoints), new Vector2(centerX, y + 20f), theme.TextDim, TextAlign.Center, 0.6f);
-        }
+        renderer.DrawWrapped(font, Text.Get("career.stars"), centerX, 540f, CardTextWidth, theme.TextDim, 0.55f);
     }
 
     private string Name(ShiftId id) => $"{(int)id + 1}. {Text.Get($"shift.{id}")}";
 
-    private string? Status(ShiftId id)
-    {
-        var needed = ShiftCatalog.Get(id).StarsToUnlock;
-        return Services.Career.IsUnlocked(id) ? null : Text.Format(StarsKey("career.needs", needed), needed);
-    }
+    private void Start(ShiftId id) => Services.Scenes.Switch(new MinigameScene(Services, new MinigameSetup(ShiftCatalog.Get(id).Plan, this, Shift: id)));
 
-    /// <summary>The first press asks for confirmation; the second, within a few seconds, erases the career.</summary>
     private void Reset()
     {
         if (_resetConfirm <= 0f)

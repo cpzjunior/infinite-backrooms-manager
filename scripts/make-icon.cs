@@ -5,7 +5,7 @@
 //
 //     dotnet run scripts/make-icon.cs
 //
-// The picture is a box from the storeroom that looks back, with a hard hat. Shapes are drawn
+// The picture is a box that looks back, with a hard hat. Shapes are drawn
 // at four times the final size and averaged down, which smooths the edges.
 using System;
 using System.Collections.Generic;

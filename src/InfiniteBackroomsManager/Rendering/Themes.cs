@@ -6,7 +6,7 @@ namespace InfiniteBackroomsManager.Rendering;
 /// <summary>
 /// Colors of the menus and the HUD. Scenes ask the <see cref="Renderer"/> for its current
 /// theme instead of hard-coding colors, so switching themes is instant. The rooms keep their
-/// own colors (see <see cref="RoomArt"/>): the Backrooms are yellow in every theme.
+/// own colors (see <see cref="MinigameArt"/>): the Backrooms are yellow in every theme.
 /// </summary>
 /// <param name="Background">Screen background.</param>
 /// <param name="Panel">Boxes drawn over everything else (HUD bar, cards).</param>

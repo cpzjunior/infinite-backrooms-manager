@@ -112,14 +112,6 @@ public sealed class GameServices
         SaveSettings();
     }
 
-    /// <summary>Changes the control scheme and saves it.</summary>
-    /// <param name="scheme">New device.</param>
-    public void SetControl(ControlScheme scheme)
-    {
-        Settings.Control = scheme;
-        SaveSettings();
-    }
-
     /// <summary>Changes the theme, applies and saves it.</summary>
     /// <param name="theme">New theme.</param>
     public void SetTheme(ThemeId theme)

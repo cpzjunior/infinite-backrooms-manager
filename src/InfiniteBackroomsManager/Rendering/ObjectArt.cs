@@ -4,98 +4,39 @@ using Microsoft.Xna.Framework;
 
 namespace InfiniteBackroomsManager.Rendering;
 
-/// <summary>
-/// Draws the objects of the stock. The symptoms are animated over the object, because they are
-/// the evidence the player classifies by: they must be visible on the floor, on a shelf and on
-/// the form.
-/// </summary>
+/// <summary>Draws the objects of the building, and the eye of the ones that stopped pretending.</summary>
 public static class ObjectArt
 {
     private static readonly Color Ink = new(44, 38, 36);
     private static readonly Color Metal = new(168, 172, 180);
     private static readonly Color DarkMetal = new(96, 100, 112);
 
-    /// <summary>Draws an object with its symptoms, damage and label.</summary>
+    /// <summary>Draws an object.</summary>
     /// <param name="renderer">Where to draw.</param>
     /// <param name="item">The object.</param>
     /// <param name="center">Center on the screen.</param>
     /// <param name="time">Seconds, for the animation.</param>
     /// <param name="scale">1 is about 32 pixels tall.</param>
-    /// <param name="showLabel">False where the label is drawn elsewhere.</param>
-    public static void Draw(Renderer renderer, StockItem item, Vector2 center, float time, float scale = 1f, bool showLabel = true)
+    public static void Draw(Renderer renderer, StockItem item, Vector2 center, float time, float scale = 1f)
     {
-        // Each object lives at its own rhythm; otherwise a full shelf would breathe in unison.
+        if (item.IsAsleep)
+        {
+            DrawKind(new Pen(renderer, center, scale, 1f), item.Kind);
+            return;
+        }
+
+        // Each object lives at its own rhythm; otherwise they would all breathe in unison.
         var phase = time + item.Id * 0.73f;
-        var size = scale;
-        if (item.Symptoms.HasFlag(Symptoms.Breathes))
-        {
-            size *= 1f + MathF.Sin(phase * 2.6f) * 0.13f;
-        }
+        DrawKind(new Pen(renderer, center, scale * (1f + MathF.Sin(phase * 2.6f) * 0.13f), 1f), item.Kind);
 
-        if (item.Symptoms.HasFlag(Symptoms.Hums))
-        {
-            center.X += MathF.Sin(phase * 60f) * 1.1f * scale;
-        }
-
-        if (item.Symptoms.HasFlag(Symptoms.Flickers))
-        {
-            var drift = new Vector2(MathF.Sin(phase * 3.1f) * 7f, MathF.Cos(phase * 2.3f) * 4f) * scale;
-            DrawKind(new Pen(renderer, center + drift, size, 0.38f) { Tint = new Color(190, 90, 250), TintAmount = 0.7f }, item.Kind);
-            DrawKind(new Pen(renderer, center - drift, size, 0.38f) { Tint = new Color(80, 220, 230), TintAmount = 0.7f }, item.Kind);
-        }
-
-        DrawKind(new Pen(renderer, center, size, 1f), item.Kind);
+        // It is looking at you. It has always been looking at you.
         var pen = new Pen(renderer, center, scale, 1f);
-        if (item.Symptoms.HasFlag(Symptoms.Breathes))
+        var blink = phase % 3.4f < 0.14f;
+        pen.Circle(0f, 1f, 5.2f, Ink);
+        pen.Circle(0f, 1f, 4.4f, blink ? new Color(140, 176, 110) : Color.White);
+        if (!blink)
         {
-            // It is looking at you. It has always been looking at you.
-            var blink = phase % 3.4f < 0.14f;
-            pen.Circle(0f, 1f, 5.2f, Ink);
-            pen.Circle(0f, 1f, 4.4f, blink ? new Color(140, 176, 110) : Color.White);
-            if (!blink)
-            {
-                pen.Circle(MathF.Sin(phase * 0.9f) * 1.6f, 1f, 2.2f, Ink);
-            }
-        }
-
-        if (item.Symptoms.HasFlag(Symptoms.Drips))
-        {
-            for (var i = 0; i < 3; i++)
-            {
-                var fall = (phase * 0.9f + i / 3f) % 1f;
-                pen.Circle(-9f + i * 9f, 6f + fall * 14f, 2.6f * (1f - fall * 0.4f), new Color(70, 156, 236) * (1f - fall * fall));
-            }
-
-            pen.Circle(-5f, 17f, 4f, new Color(70, 156, 236) * 0.45f);
-            pen.Circle(4f, 17.5f, 5f, new Color(70, 156, 236) * 0.45f);
-        }
-
-        if (item.Symptoms.HasFlag(Symptoms.Hums))
-        {
-            for (var i = 0; i < 2; i++)
-            {
-                var grow = (phase * 1.3f + i * 0.5f) % 1f;
-                var color = new Color(255, 150, 40) * (1f - grow);
-                foreach (var direction in new[] { -1f, 1f })
-                {
-                    var x = direction * (15f + grow * 8f);
-                    pen.Line(x, -5f - grow * 3f, x + direction * 2.5f, 0f, 1.8f, color);
-                    pen.Line(x + direction * 2.5f, 0f, x, 5f + grow * 3f, 1.8f, color);
-                }
-            }
-        }
-
-        if (item.IsDamaged)
-        {
-            // Bite marks.
-            pen.Line(-11f, -10f, -3f, -2f, 2.4f, new Color(214, 50, 44));
-            pen.Line(-3f, -2f, -7f, 4f, 2.4f, new Color(214, 50, 44));
-            pen.Line(-7f, 4f, 3f, 12f, 2.4f, new Color(214, 50, 44));
-        }
-
-        if (showLabel && item.Label is { } label)
-        {
-            CategoryArt.DrawTag(renderer, label, center + new Vector2(10f, -12f) * scale, 0.5f * scale);
+            pen.Circle(MathF.Sin(phase * 0.9f) * 1.6f, 1f, 2.2f, Ink);
         }
     }
 

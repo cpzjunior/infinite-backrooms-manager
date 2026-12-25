@@ -1,28 +1,26 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using InfiniteBackroomsManager.Core.Shifts;
 using InfiniteBackroomsManager.Rendering;
 using InfiniteBackroomsManager.Settings;
 using InfiniteBackroomsManager.UI;
 
 namespace InfiniteBackroomsManager.Scenes;
 
-/// <summary>
-/// Quick shift: the player writes the rules. The choices are remembered between sessions, and the
-/// result gives no stars, so the career keeps its meaning.
-/// </summary>
+/// <summary>A shift by the player's own rules: one minigame or a draw, how hard, and with or without a boss.</summary>
 public sealed class QuickShiftScene : Scene
 {
     private static readonly bool[] OnOff = { false, true };
 
-    private static readonly string[] HelpKeys =
-    {
-        "quick.minutes.help", "quick.categories.help", "quick.range.help", "quick.visitors.help",
-        "quick.tricky.help", "quick.phenomena.help", "quick.start.help", "quick.back.help",
-    };
+    /// <summary>Null first: the draw.</summary>
+    private static readonly IReadOnlyList<MinigameId?> Choices = Enum.GetValues<MinigameId>().Select(id => (MinigameId?)id).Prepend(null).ToArray();
 
     private readonly IScene _back;
+    private readonly MinigameDeck _deck = new(GameServices.NewSeed());
     private readonly Menu _menu;
 
-    /// <summary>Builds the menu.</summary>
+    /// <summary>Builds the form from the saved choices.</summary>
     /// <param name="services">Shared game services.</param>
     /// <param name="back">Scene to go back to.</param>
     public QuickShiftScene(GameServices services, IScene back)
@@ -30,16 +28,14 @@ public sealed class QuickShiftScene : Scene
     {
         _back = back;
         var quick = services.Settings.QuickShift;
-        _menu = new Menu { Top = 130f, Width = 960f, RowHeight = 54f, TextScale = 0.85f, OnBack = GoBack }
-            .Add(new SliderItem(() => Text.Get("quick.minutes"), () => quick.Minutes, value => Change(() => quick.Minutes = value), 1, QuickShiftSettings.MinMinutes, QuickShiftSettings.MaxMinutes, Number))
-            .Add(new SliderItem(() => Text.Get("quick.categories"), () => quick.Categories, value => Change(() => quick.Categories = value), 1, QuickShiftSettings.MinCategories, QuickShiftSettings.MaxCategories, Number))
-            .Add(new SliderItem(() => Text.Get("quick.range"), () => quick.Range, value => Change(() => quick.Range = value), 1, 1, QuickShiftSettings.MaxRange, Number))
-            .Add(new ChoiceItem<VisitorLevel>(() => Text.Get("quick.visitors"), Enum.GetValues<VisitorLevel>(), () => quick.Visitors, value => Change(() => quick.Visitors = value), level => Text.Get($"visitors.{level}")))
-            .Add(new ChoiceItem<bool>(() => Text.Get("quick.tricky"), OnOff, () => quick.TrickyObjects, value => Change(() => quick.TrickyObjects = value), OnOffText))
-            .Add(new ChoiceItem<bool>(() => Text.Get("quick.phenomena"), OnOff, () => quick.Phenomena, value => Change(() => quick.Phenomena = value), OnOffText))
+        _menu = new Menu { Top = 150f, Width = 960f, RowHeight = 60f, TextScale = 0.85f, OnBack = GoBack }
+            .Add(new ChoiceItem<MinigameId?>(() => Text.Get("quick.minigame"), Choices, () => quick.Minigame, value => Change(() => quick.Minigame = value), MinigameName))
+            .Add(new SliderItem(() => Text.Get("quick.count"), () => quick.Count, value => Change(() => quick.Count = value), 1, 1, QuickShiftSettings.MaxCount, value => quick.Minigame is null ? value.ToString(Text.Culture) : "-"))
+            .Add(new ChoiceItem<bool>(() => Text.Get("quick.level"), OnOff, () => quick.IsHard, value => Change(() => quick.IsHard = value), isHard => Text.Get(isHard ? "quick.level.hard" : "quick.level.normal")))
+            .Add(new ChoiceItem<bool>(() => Text.Get("quick.boss"), OnOff, () => quick.HasBoss, value => Change(() => quick.HasBoss = value), value => Text.Get(value ? "options.on" : "options.off")))
             .Add(new ButtonItem(() => Text.Get("quick.start"), Start))
             .Add(new ButtonItem(() => Text.Get("quick.back"), GoBack));
-        _menu.Select(HelpKeys.Length - 2);
+        _menu.Select(4);
     }
 
     /// <inheritdoc />
@@ -55,15 +51,21 @@ public sealed class QuickShiftScene : Scene
         Services.Backdrop.Draw(renderer);
         ScreenDrawing.DrawTitle(renderer, Text.Get("quick.title"), 36f);
         _menu.Draw(renderer);
-        renderer.DrawWrapped(renderer.UiFont, Text.Get(HelpKeys[_menu.SelectedIndex]), 640f, 574f, 1000f, renderer.Theme.TextDim, 0.65f);
+        renderer.DrawWrapped(renderer.UiFont, Help(), 640f, 540f, 1000f, renderer.Theme.TextDim, 0.65f);
         ScreenDrawing.DrawFooter(renderer, Text.Get("menu.hint"), 640f);
     }
 
-    private string Number(int value) => value.ToString(Text.Culture);
+    private string Help() => _menu.SelectedIndex switch
+    {
+        0 when Services.Settings.QuickShift.Minigame is { } id => Text.Get($"mini.{id}.help"),
+        0 => Text.Get("quick.draw.help"),
+        1 => Text.Get("quick.count.help"),
+        3 => Text.Get("quick.boss.help"),
+        _ => Text.Get("quick.start.help"),
+    };
 
-    private string OnOffText(bool value) => Text.Get(value ? "options.on" : "options.off");
+    private string MinigameName(MinigameId? id) => Text.Get(id is { } chosen ? $"mini.{chosen}" : "quick.draw");
 
-    /// <summary>Applies a change and saves it, so the choices survive a restart.</summary>
     private void Change(Action change)
     {
         change();
@@ -71,7 +73,7 @@ public sealed class QuickShiftScene : Scene
     }
 
     private void Start() =>
-        Services.Scenes.Switch(new ShiftScene(Services, new ShiftSetup(null, Services.Settings.QuickShift.ToRules(), GameServices.NewSeed(), this)));
+        Services.Scenes.Switch(new MinigameScene(Services, new MinigameSetup(Services.Settings.QuickShift.ToPlan(_deck), this, _deck)));
 
     private void GoBack() => Services.Scenes.Switch(_back);
 }

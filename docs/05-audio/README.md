@@ -23,23 +23,20 @@ it has 44100 x 0.08 = 3528 samples.
 
 | Cue | Recipe | Feel |
 |---|---|---|
-| `PickUp`, `Store` | Short triangles, up and down | Hands at work |
-| `Label` | Triangle, 720 to 900 Hz, 100 ms | A pen that clicks |
-| `Deliver` | Triangle, 523 to 1046 Hz, 300 ms | One octave of relief |
-| `Returned`, `Complaint` | Falling | Paperwork |
-| `OrderArrives` | Triangle, almost flat at 880 Hz | A desk bell |
-| `Alarm` | Square, 620 to 410 Hz, 400 ms | Drop everything and run |
+| `PickUp` | Short triangle, 420 to 640 Hz | Got it |
+| `Deliver` | Triangle, 523 to 1046 Hz, 300 ms | An octave of relief: right phone, door found |
+| `Denied` | Low triangle, 90 ms | Not that one |
+| `Alarm` | Square, 620 to 410 Hz, 400 ms | They have the mug; the phones ring |
 | `Trouble` | Square, 340 to 180 Hz | Too late |
-| `Stamp`, `StampHit` | Very low, very short | Rubber on paper; rubber on forehead |
-| `LightsOut` | Triangle, 300 to 60 Hz, 600 ms | A generator that dies |
+| `Complaint` | Square, 260 to 150 Hz | The demon turned around |
+| `Stamp`, `StampHit` | Very low, very short | Rubber on paper; rubber on a forehead |
+| `Door` | Triangle, 90 to 160 Hz, 700 ms | The elevator is here |
+| `WakeUp` | Triangle, 180 to 720 Hz, 450 ms | Something opens its eye |
 | `HallsShift` | Triangle, 70 to 48 Hz, 900 ms | The building turns over in its sleep |
+| `Countdown`, `Go` | 440 Hz and 880 Hz | Three, two, one, go |
 
-Sound matters more here than in most games: with no map and entities at work in rooms you cannot see, the
-alarm is the only thing that reaches you everywhere. That is why it is buzzy, falls and has no similar
-neighbor.
-
-`Trouble` serves three misfortunes. The pitch is changed at playback (`AudioService.Play(cue, pitch)`): higher
-for the Rearranger, lower for the Gnawer.
+The pitch changes when a sound is played (`AudioService.Play(cue, pitch)`): the same `HallsShift` serves the dark that
+wakes up and, higher, the walls of the maze. The stamp varies a little with every blow, so it does not tire.
 
 ## The music
 
@@ -66,4 +63,4 @@ never arrives. It is a lazy bossa nova of 16 bars at 92 BPM in F major, original
 `MusicService` plays it on menus and in the pause menu, fades it out during shifts and resumes where it
 stopped.
 
-Previous: [4. Shifts, stars and balance](../04-shifts-and-balance/README.md) · Back to the [README](../../README.md)
+Previous: [4. Shifts, stars and difficulty](../04-shifts-and-balance/README.md) · Back to the [README](../../README.md)

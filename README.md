@@ -3,9 +3,9 @@
 
 # Infinite Backrooms Manager
 
-An absurd management game set in the Backrooms. You run the storeroom of an apparently infinite
-building: find the objects that appear in the corridors, work out what is wrong with them, put them
-on the right shelf, deliver the orders, and stamp DENIED on whatever comes to steal the stock.
+A game of absurd minigames set in the Backrooms. You manage an apparently infinite building and you own a stamp.
+Protect a living mug, outrun the dark, answer the phone without teeth, put out a fire that has opinions, and try to
+survive the shift.
 
 This is a **didactic game**, built with MonoGame (C#/.NET) and the skill
 [create-didactic-monogame](https://github.com/cpzjunior/skills/tree/main/game-development/create-didactic-monogame):
@@ -14,20 +14,13 @@ is built this way.
 
 ## Features
 
-- **Endless corridors:** every room is computed from its address, so you can walk in one direction
-  forever and still find your way back.
-- **No map:** you have signs, furniture to remember rooms by, and arrows of tape. Later on, some
-  signs lie.
-- **Classification:** objects breathe, drip, hum or flicker. When they do two things at once, the
-  order of the manual decides, and management keeps changing it.
-- **Three entities:** the Borrower steals, the Rearranger misfiles and the Gnawer damages. They act
-  even while you are three rooms away.
-- **Phenomena:** blackouts, corridors that move while nobody looks, and impossible copies.
-- **Audit:** at the end, the shelves are compared with the register. Three stars: orders, stock
-  and not a single discrepancy.
-- **Ten career shifts**, each with one new idea, and a **quick shift** with your own rules.
-- **Options:** 5 languages (English, Português, Español, Italiano, Deutsch), three volumes, keyboard
-  or gamepad, fullscreen, 4 color themes and a switch for motion effects.
+- **Ten minigames and two bosses**, each explained in one sentence. There are only two controls: walk and stamp.
+- **Short shifts:** 1 to 3 minigames and a boss. Three warnings and you are fired.
+- **Two bosses that take turns:** a copier that copies itself and a demon who burns whoever he sees walking.
+- **A career of eight shifts**, with up to three stars in each.
+- **Quick shift:** choose a minigame or let it be drawn, as hard as you like.
+- **Options:** 5 languages (English, Português, Español, Italiano, Deutsch), three volumes,
+  fullscreen, 4 color themes and a switch for motion effects.
 - **No asset files:** art is primitive shapes; effects and menu music are synthesized in code.
 
 ## Requirements
@@ -50,34 +43,39 @@ fonts.
 | | Keyboard | Gamepad |
 |---|---|---|
 | Walk | Arrows or WASD | Left stick or D-pad |
-| Use (pick up, catalog, store, take, deliver) | E or Space | A |
-| Stamp | Q | X |
-| Tape an arrow to the floor | T | Y |
-| Catalog form | Left/right and E, or 1 to 5; Esc closes | Left/right and A; B closes |
+| Stamp | E or Space | A or X |
 | Pause | Esc or P | Start |
 | Fullscreen | F11 or Alt+Enter | — |
 | Screenshot | F2 | — |
 | Record video (needs ffmpeg) | F3 | — |
 
-1. Leave through any door. "Last seen" on the bar shows the direction and distance, from the
-   storeroom, of the last object reported.
-2. You carry two objects. At the **desk** (left), write their category; the clock does not stop.
-3. Put them on the **shelf** with the same icon, or hand them over at the **counter** (right) if
-   somebody ordered that category.
-4. When the alarm sounds, go back. A stamp or a touch makes a thief drop the object. If it got away,
-   follow the packing peanuts.
-5. Three expired orders and you are fired.
+Keyboard and gamepad work at the same time. Before each minigame, one sentence says what to do.
 
-In Debug builds, **F9** passes the shift and **F10** gets you fired at once.
+| Minigame | What to do |
+|---|---|
+| Invasion | Do not let them take the mug |
+| Hallway | Get what is at the end and outrun the dark |
+| Impostor | Find and stamp the living object, 3 times |
+| Blackout | What you light stands still; hold out |
+| Telephone | Answer the phone without teeth |
+| Chairs | Make the chairs crash into each other |
+| Elevator | Stamp whoever is not human |
+| Fire | Stamp the flames before they take the room |
+| Maze | Find 3 green doors; the walls move |
+| Endless meeting | Dodge the words until the end |
+| Boss: Copier | Follow the real one and stamp it, twice |
+| Boss: Demon | Steal the mug; freeze when he looks |
+
+In Debug builds, **F9** wins the current minigame and **F10** loses it.
 
 ## Learn from the code
 
 | Chapter | What you will learn |
 |---|---|
 | [1. Architecture](docs/01-architecture/README.md) | Layers, the "Core does not know MonoGame" rule, patterns, coordinates |
-| [2. Corridors and entities](docs/02-corridors-and-entities/README.md) | Game loop, infinite worlds from a hash, the way home, state machines |
-| [3. How-to recipes](docs/03-how-to/README.md) | Add a screen, text, option, shift, category, entity, sound; capture; publish |
-| [4. Shifts, stars and balance](docs/04-shifts-and-balance/README.md) | Rules as data, scoring, difficulty measured by simulation |
+| [2. How the minigames work](docs/02-corridors-and-entities/README.md) | Game loop, the technique of each minigame, mazes, light |
+| [3. How-to](docs/03-how-to/README.md) | Add a minigame, boss, shift, screen, text, option, sound; capture; release |
+| [4. Shifts, stars and difficulty](docs/04-shifts-and-balance/README.md) | The career as data, stars, difficulty measured by bots |
 | [5. Audio](docs/05-audio/README.md) | Sounds and music without files |
 
 Rules enforced by the build: warnings are errors, no implicit usings, nullable reference types and

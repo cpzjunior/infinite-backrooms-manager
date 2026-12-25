@@ -8,70 +8,58 @@ namespace InfiniteBackroomsManager.Audio;
 /// <summary>Every sound effect of the game.</summary>
 public enum SoundCue
 {
-    /// <summary>An object is picked up.</summary>
+    /// <summary>Something was picked up.</summary>
     PickUp,
 
-    /// <summary>An object lands on its shelf.</summary>
-    Store,
-
-    /// <summary>A label is written.</summary>
-    Label,
-
-    /// <summary>Tape is torn off the roll.</summary>
-    Tape,
-
-    /// <summary>An order is delivered.</summary>
+    /// <summary>The right phone was answered, or a door was found.</summary>
     Deliver,
 
-    /// <summary>The customer sends an object back.</summary>
-    Returned,
-
-    /// <summary>A new order: a short bell.</summary>
+    /// <summary>A minigame is announced.</summary>
     OrderArrives,
 
-    /// <summary>An order expired.</summary>
+    /// <summary>The demon turned around, or the manager was fired.</summary>
     Complaint,
 
-    /// <summary>The use button could not do anything.</summary>
+    /// <summary>Not that one.</summary>
     Denied,
 
-    /// <summary>An entity walked into the storeroom.</summary>
+    /// <summary>The mug was taken, or the phones ring.</summary>
     Alarm,
 
-    /// <summary>An entity stole, moved or damaged something.</summary>
+    /// <summary>Something went wrong.</summary>
     Trouble,
 
-    /// <summary>The stamp hits nothing but the floor.</summary>
+    /// <summary>The stamp hit nothing.</summary>
     Stamp,
 
-    /// <summary>The stamp hits a forehead.</summary>
+    /// <summary>The stamp hit a forehead.</summary>
     StampHit,
 
     /// <summary>The lights go out.</summary>
     LightsOut,
 
-    /// <summary>The lights come back.</summary>
-    LightsOn,
-
-    /// <summary>The corridors move: a low rumble.</summary>
+    /// <summary>The dark wakes up, or the walls move.</summary>
     HallsShift,
 
-    /// <summary>An impossible copy appears.</summary>
-    Duplicate,
+    /// <summary>Something opens its eye.</summary>
+    WakeUp,
 
-    /// <summary>A second of the countdown.</summary>
+    /// <summary>An elevator arrives.</summary>
+    Door,
+
+    /// <summary>A second of the countdown, or one of the last seconds.</summary>
     Countdown,
 
-    /// <summary>The shift starts.</summary>
+    /// <summary>A minigame starts.</summary>
     Go,
 
-    /// <summary>The shift was passed.</summary>
+    /// <summary>A minigame was won.</summary>
     Passed,
 
-    /// <summary>The shift was not passed.</summary>
+    /// <summary>A minigame was lost.</summary>
     Failed,
 
-    /// <summary>A star appears on the report.</summary>
+    /// <summary>A shift was passed.</summary>
     Star,
 
     /// <summary>Menu selection moved or value changed.</summary>
@@ -99,11 +87,7 @@ public sealed class AudioService : IDisposable
         try
         {
             Add(SoundCue.PickUp, ToneGenerator.Generate(420f, 640f, 0.08f, Waveform.Triangle, 0.38f));
-            Add(SoundCue.Store, ToneGenerator.Generate(300f, 220f, 0.09f, Waveform.Triangle, 0.45f));
-            Add(SoundCue.Label, ToneGenerator.Generate(720f, 900f, 0.1f, Waveform.Triangle, 0.35f));
-            Add(SoundCue.Tape, ToneGenerator.Generate(190f, 330f, 0.13f, Waveform.Square, 0.13f));
             Add(SoundCue.Deliver, ToneGenerator.Generate(523f, 1046f, 0.3f, Waveform.Triangle, 0.42f));
-            Add(SoundCue.Returned, ToneGenerator.Generate(500f, 250f, 0.3f, Waveform.Triangle, 0.4f));
             Add(SoundCue.OrderArrives, ToneGenerator.Generate(880f, 860f, 0.22f, Waveform.Triangle, 0.28f));
             Add(SoundCue.Complaint, ToneGenerator.Generate(260f, 150f, 0.45f, Waveform.Square, 0.17f));
             Add(SoundCue.Denied, ToneGenerator.Generate(220f, 200f, 0.09f, Waveform.Triangle, 0.35f));
@@ -112,9 +96,9 @@ public sealed class AudioService : IDisposable
             Add(SoundCue.Stamp, ToneGenerator.Generate(150f, 90f, 0.12f, Waveform.Triangle, 0.6f));
             Add(SoundCue.StampHit, ToneGenerator.Generate(210f, 70f, 0.22f, Waveform.Square, 0.24f));
             Add(SoundCue.LightsOut, ToneGenerator.Generate(300f, 60f, 0.6f, Waveform.Triangle, 0.45f));
-            Add(SoundCue.LightsOn, ToneGenerator.Generate(120f, 480f, 0.35f, Waveform.Triangle, 0.35f));
             Add(SoundCue.HallsShift, ToneGenerator.Generate(70f, 48f, 0.9f, Waveform.Triangle, 0.75f));
-            Add(SoundCue.Duplicate, ToneGenerator.Generate(600f, 1200f, 0.16f, Waveform.Square, 0.1f));
+            Add(SoundCue.WakeUp, ToneGenerator.Generate(180f, 720f, 0.45f, Waveform.Triangle, 0.42f));
+            Add(SoundCue.Door, ToneGenerator.Generate(90f, 160f, 0.7f, Waveform.Triangle, 0.7f));
             Add(SoundCue.Countdown, ToneGenerator.Generate(440f, 440f, 0.12f, Waveform.Triangle, 0.4f));
             Add(SoundCue.Go, ToneGenerator.Generate(880f, 880f, 0.3f, Waveform.Triangle, 0.4f));
             Add(SoundCue.Passed, ToneGenerator.Generate(523f, 1568f, 0.7f, Waveform.Triangle, 0.4f));

@@ -4,16 +4,6 @@ using System.Linq;
 
 namespace InfiniteBackroomsManager.Settings;
 
-/// <summary>Input device that controls the manager.</summary>
-public enum ControlScheme
-{
-    /// <summary>Keyboard (default).</summary>
-    Keyboard,
-
-    /// <summary>Left stick or D-pad, and the face buttons.</summary>
-    Gamepad,
-}
-
 /// <summary>Color scheme of the menus and the HUD. The actual colors live in <c>Rendering/Themes.cs</c>.</summary>
 public enum ThemeId
 {
@@ -51,9 +41,6 @@ public sealed class GameSettings
     /// <summary>Sound effects volume (0-100).</summary>
     public int SfxVolume { get; set; } = 80;
 
-    /// <summary>Device that controls the manager.</summary>
-    public ControlScheme Control { get; set; } = ControlScheme.Keyboard;
-
     /// <summary>Borderless fullscreen instead of a window.</summary>
     public bool Fullscreen { get; set; }
 
@@ -73,7 +60,6 @@ public sealed class GameSettings
         MasterVolume = Math.Clamp(MasterVolume, 0, MaxVolume);
         MusicVolume = Math.Clamp(MusicVolume, 0, MaxVolume);
         SfxVolume = Math.Clamp(SfxVolume, 0, MaxVolume);
-        Control = Enum.IsDefined(Control) ? Control : ControlScheme.Keyboard;
         Theme = Enum.IsDefined(Theme) ? Theme : ThemeId.Fluorescent;
 
         if (Language is not null && !supportedLanguages.Contains(Language))

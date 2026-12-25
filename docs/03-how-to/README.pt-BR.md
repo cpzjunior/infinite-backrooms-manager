@@ -56,78 +56,57 @@ public sealed class MyScene : Scene
 2. Adicione em `Scenes/GameServices.cs` um método que muda, aplica e salva.
 3. Adicione uma linha em `Scenes/OptionsScene.cs` e o texto dela.
 
-## Adicionar um turno
+## Adicionar um minijogo
 
-1. Adicione um valor a `ShiftId` e uma `ShiftDefinition` ao `ShiftCatalog`: estrelas para abrir e só as
-   regras diferentes do padrão.
-2. Adicione os textos `shift.{Id}`, `shift.{Id}.description`, `shift.{Id}.help`, `intro.{Id}` e
-   `outro.{Id}`.
-3. Rode os testes e a [simulação](#ajustar-a-dificuldade).
+1. Adicione um valor a `MinigameId`, antes dos chefões, e uma linha em `Minigames.Create`.
+2. Crie a subclasse de `Minigame` em `Core/Shifts`. Ela só preenche quatro passos:
+   `Constrain`, `Stamp`, `Advance` e `OutcomeAtTheEnd`.
+3. Desenhe em `MinigameArt` e adicione o caso em `Draw`.
+4. Adicione os textos `mini.<Id>`, `.help`, `.won` e `.lost`.
+5. Coloque-o em um expediente do `ShiftCatalog`. O Turno rápido o encontra sozinho.
+6. Rode os testes. `Standing_still_never_wins` já vale para o minijogo novo.
+
+Boas perguntas antes de começar: dá para explicar em uma frase? Usa só andar e carimbar? O jogador entende por que
+perdeu?
+
+## Adicionar um chefão
+
+Faça o mesmo, inclua-o em `Minigames.Bosses` e ajuste `Minigames.OtherBoss`, que hoje alterna entre dois.
+
+## Adicionar um expediente
+
+1. Adicione um valor a `ShiftId` e uma linha ao `ShiftCatalog`: os minijogos e, no fim, o chefão.
+2. Adicione os textos `shift.{Id}` e `shift.{Id}.help`.
 
 ```csharp
-new ShiftDefinition(ShiftId.NightShift, 17, ShiftRules.Default with
-{
-    CategoryCount = 4,
-    Entities = new[] { EntityKind.Gnawer },
-    BlackoutIntervalSeconds = 20f,
-}),
+Shift(ShiftId.NightShift, (MinigameId.Blackout, 1), (MinigameId.Maze, 1), (MinigameId.Demon, 1)),
 ```
 
-A tela de carreira comporta dez linhas; a décima primeira exige um `RowHeight` menor em `CareerScene`.
-
-## Mudar o almoxarifado
-
-Edite o mapa em texto de `Core/Halls/StoreroomPlan.cs`. `K` é a mesa, `C` o balcão e `0` a `4` as
-prateleiras, na ordem de `Category`. Cada caractere precisa formar um retângulo, com uma célula livre à
-frente; os testes conferem.
-
-```text
-"#...111111............222222...#",
-"#...111111............222222...#",
-"#..............................#",
-"#..............................#",
-"................................",
-".........KKK........CCC.........",
-```
-
-## Adicionar uma categoria
-
-1. Adicione um valor a `Category`, uma flag a `Symptoms` e uma linha a `Manual.SymptomOf`.
-2. Desenhe a prateleira dela em `StoreroomPlan` com o próximo dígito.
-3. Dê cor e ícone em `Rendering/CategoryArt.cs` e anime o sintoma em `Rendering/ObjectArt.cs`.
-4. Adicione os textos `category.{Nome}` e `symptom.{Nome}`.
-5. Aumente `CategoryCount` nos turnos que a usam e `QuickShiftSettings.MaxCategories`. A ficha comporta
-   cinco botões; estreite-os em `CatalogForm`.
+O número é a dificuldade: 0 ou 1. Um minijogo que aparece pela primeira vez deve usar 0; um teste confere. A tela de
+carreira comporta oito linhas; a nona exige um `RowHeight` menor em `CareerScene`.
 
 ## Adicionar um objeto
 
-Adicione um valor a `ObjectKind`, desenhe em `ObjectArt.DrawKind` e crie o texto `object.{Nome}`.
-
-## Adicionar uma entidade
-
-1. Adicione um valor a `EntityKind` e um perfil ao `EntityCatalog`.
-2. Descreva a ação dela em `EntityCrew.Work`. Andar, sair e levar carimbo já funcionam.
-3. Desenhe em `EntityArt` e crie o texto `entity.{Nome}`.
-4. Liste-a em `Entities` nos turnos que ela deve visitar.
+Adicione um valor a `ObjectKind` e desenhe em `ObjectArt.DrawKind`. O Impostor passa a usá-lo.
 
 ## Ajustar a dificuldade
 
-Um turno é C# puro, então três bots podem jogar centenas deles:
+Um minijogo é C# puro, então um robô pode jogar centenas deles em um pequeno projeto de console:
 
 ```csharp
-var rules = ShiftCatalog.Get(ShiftId.LunchBreak).Rules;
-var report = BalanceSimulator.Measure(rules, BotProfile.Medium, runs: 200);
-Console.WriteLine($"{report.PassRate:P0} passed, {report.AverageStars:F2} stars");
+var game = Minigames.Create(MinigameId.Fire, level: 1, new EventBus(), seed: 7);
+while (game.Outcome == MinigameOutcome.Playing)
+{
+    game.Update(1f / 60f, MyBot(game));
+}
 ```
 
-Rode em um teste ou em um pequeno projeto de console que referencie o jogo. Os botões de ajuste, do mais
-suave ao mais forte: `StockTarget`, `EntityIntervalSeconds`, `ItemRange`, `OrdersRequired`. Atualize a
-tabela do [capítulo 4](../04-shifts-and-balance/README.pt-BR.md#balanceamento-por-simulação).
+Atualize a tabela do [capítulo 4](../04-shifts-and-balance/README.pt-BR.md#dificuldade-medida-por-robôs).
 
 ## Adicionar um efeito sonoro
 
 1. Adicione um valor a `SoundCue` e a receita dele no construtor de `AudioService`.
-2. Toque, em geral num tratador de evento de `ShiftScene`: `Services.Audio.Play(SoundCue.MyCue);`
+2. Toque, em geral em `MinigameScene.React`: `Services.Audio.Play(SoundCue.MyCue);`
 
 ## Mudar a música
 
@@ -175,4 +154,4 @@ Os sistemas padrão são `win-x64` e `linux-x64`; escolha outros com `-Runtimes 
 Release não têm teclas de debug. Zips feitos no Windows perdem a permissão de execução do Unix:
 jogadores de Linux rodam `chmod +x InfiniteBackroomsManager` uma vez.
 
-Anterior: [2. Corredores e entidades](../02-corridors-and-entities/README.pt-BR.md) · Próximo: [4. Turnos, estrelas e balanceamento](../04-shifts-and-balance/README.pt-BR.md)
+Anterior: [2. Como os minijogos funcionam](../02-corridors-and-entities/README.pt-BR.md) · Próximo: [4. Expedientes, estrelas e dificuldade](../04-shifts-and-balance/README.pt-BR.md)
