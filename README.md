@@ -1,7 +1,7 @@
 | 🇺🇸 [en](README.md) | 🇧🇷 [pt-BR](README.pt-BR.md) | 🤖 [ai](README.ai.md) |
 |---|---|---|
 
-# Infinite Backrooms Manager
+# Infinite Backrooms Manager: Entity-Proof Audit
 
 A game of absurd minigames set in the Backrooms. You manage an apparently infinite building and you own a stamp.
 Protect a living mug, outrun the dark, answer the phone without teeth, put out a fire that has opinions, and try to
@@ -93,7 +93,7 @@ Rules enforced by the build: warnings are errors, no implicit usings, nullable r
 
 ## Release
 
-`scripts/publish.ps1` runs the tests and builds a self-contained zip per system in
+`scripts/publish.ps1` runs the tests and builds a self-contained package per system in
 `artifacts/release/<version>/` ([details](docs/03-how-to/README.md#publish-a-release)).
 
 ## Contributing and license

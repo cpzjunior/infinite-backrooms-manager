@@ -1,7 +1,7 @@
 | 🇺🇸 [en](README.md) | 🇧🇷 [pt-BR](README.pt-BR.md) | 🤖 [ai](README.ai.md) |
 |---|---|---|
 
-# Infinite Backrooms Manager
+# Infinite Backrooms Manager: Entity-Proof Audit
 
 Um jogo de minijogos absurdos ambientado nas Backrooms. Você é o gerente de um prédio aparentemente infinito e
 tem um carimbo. Proteja uma caneca viva, fuja da escuridão, atenda o telefone sem dentes, apague um incêndio que
@@ -94,7 +94,7 @@ e **documentação XML obrigatória** em todo membro público.
 
 ## Publicação
 
-`scripts/publish.ps1` roda os testes e gera um zip autocontido por sistema em
+`scripts/publish.ps1` roda os testes e gera um pacote autocontido por sistema em
 `artifacts/release/<versão>/` ([detalhes](docs/03-how-to/README.pt-BR.md#publicar-uma-versão)).
 
 ## Contribuição e licença

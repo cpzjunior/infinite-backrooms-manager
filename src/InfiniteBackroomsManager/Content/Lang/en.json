@@ -29,6 +29,7 @@
   "capture.videoSaved": "Video saved",
   "capture.ffmpegMissing": "Recording needs ffmpeg installed",
   "capture.failed": "Capture failed",
+  "saves.temporary": "Saves are in a temporary folder and may be lost",
   "debug.hint": "F9: win the minigame  ·  F10: lose it",
   "pause.title": "Paused",
   "pause.resume": "Resume",

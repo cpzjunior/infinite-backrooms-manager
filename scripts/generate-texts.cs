@@ -53,6 +53,7 @@ var texts = new (string Key, string En, string Pt, string Es, string It, string 
     ("capture.videoSaved", "Video saved", "Vídeo salvo", "Vídeo guardado", "Video salvato", "Video gespeichert"),
     ("capture.ffmpegMissing", "Recording needs ffmpeg installed", "A gravação precisa do ffmpeg instalado", "La grabación necesita ffmpeg instalado", "La registrazione richiede ffmpeg installato", "Die Aufnahme braucht installiertes ffmpeg"),
     ("capture.failed", "Capture failed", "A captura falhou", "La captura falló", "Cattura non riuscita", "Aufnahme fehlgeschlagen"),
+    ("saves.temporary", "Saves are in a temporary folder and may be lost", "Os saves estão em uma pasta temporária e podem se perder", "Las partidas están en una carpeta temporal y pueden perderse", "I salvataggi sono in una cartella temporanea e possono andare persi", "Spielstände liegen in einem temporären Ordner und können verloren gehen"),
 
     // Pause.
     ("debug.hint", "F9: win the minigame  ·  F10: lose it", "F9: vencer o minijogo  ·  F10: perder", "F9: ganar el minijuego  ·  F10: perder", "F9: vinci il minigioco  ·  F10: perdi", "F9: Minispiel gewinnen  ·  F10: verlieren"),

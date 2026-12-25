@@ -145,13 +145,24 @@ of an `ffmpeg` process.
 
 ## Publish a release
 
-1. Change the version in `<Version>` (`InfiniteBackroomsManager.csproj`) and in `GameInfo.Version`.
-2. Run `./scripts/publish.ps1` (PowerShell 7). It runs the tests, builds a self-contained package per
-   system and prints the SHA-256 of each zip in `artifacts/release/<version>/`.
-3. Create the tag on GitHub and attach the zips.
+`scripts/publish.ps1` builds the packages players download. It runs on PowerShell 7.4+
+(Windows, Linux or macOS):
 
-The default systems are `win-x64` and `linux-x64`; choose others with `-Runtimes win-x64, osx-arm64`.
-Release builds have no debug keys. Zips made on Windows lose the Unix execute bit: Linux players run
-`chmod +x InfiniteBackroomsManager` once.
+1. Change the version in **two** places: `<Version>` in `InfiniteBackroomsManager.csproj` and
+   `GameInfo.Version` (shown on the menu). The script stops if they disagree.
+2. Run `./scripts/publish.ps1` from the repository root. It runs the tests, publishes a
+   self-contained Release build per system (players do not need .NET) and packs each one into
+   `artifacts/release/<version>/`.
+3. Create the `v<version>` tag (for example `v1.1.0`) on GitHub and attach the packages to the release.
+
+The default is every desktop system MonoGame supports: Windows, Linux and macOS, each for x64
+and ARM64. Choose fewer with `-Runtimes win-x64, linux-x64`. Release builds do not include the
+debug keys (F9/F10). Windows packages are `.zip`; Linux and macOS ones are `.tar.gz`, which
+keeps the permission to run the game. The macOS build is not notarized by Apple, so on the
+first launch the player has to allow it in the system's privacy and security settings.
+
+The script comes from the skill and finds the project, the name and the version by itself. Its
+`-Web` and `-Android` switches need a project for that platform, which this game does not have
+yet.
 
 Previous: [2. How the minigames work](../02-corridors-and-entities/README.md) · Next: [4. Shifts, stars and difficulty](../04-shifts-and-balance/README.md)
