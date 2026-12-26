@@ -36,8 +36,16 @@ Clique em uma animação para abrir o vídeo completo. Os vídeos não têm som.
 
 ## Requisitos
 
-- [SDK do .NET 10](https://dotnet.microsoft.com/download)
-- Windows, Linux ou macOS (MonoGame DesktopGL)
+O jogo de desktop só precisa do [.NET 10 SDK](https://dotnet.microsoft.com/download). As outras
+versões são opcionais:
+
+| Versão | Projeto | MonoGame | O que instalar além do .NET |
+|---|---|---|---|
+| Desktop (Windows, Linux, macOS) | `src/InfiniteBackroomsManager` | DesktopGL 3.8.6.1 | Nada |
+| Navegador | `src/InfiniteBackroomsManager.Web` | WebGL2 3.8.7-preview.1 (uma prévia) | Workload `wasm-tools` |
+| Android 9 ou mais novo | `src/InfiniteBackroomsManager.Android` | Android 3.8.6.1 | Workload `android`, Android SDK e um JDK |
+
+Os comandos estão em [Gerar as versões de navegador e Android](docs/03-how-to/README.pt-BR.md#gerar-as-versões-de-navegador-e-android).
 
 ## Executar
 
@@ -51,16 +59,18 @@ compila as fontes.
 
 ## Como jogar
 
-| | Teclado | Controle |
-|---|---|---|
-| Andar | Setas ou WASD | Analógico esquerdo ou direcional |
-| Carimbar | E ou Espaço | A ou X |
-| Pausa | Esc ou P | Start |
-| Tela cheia | F11 ou Alt+Enter | — |
-| Captura de tela | F2 | — |
-| Gravar vídeo (precisa do ffmpeg) | F3 | — |
+| | Teclado | Controle | Toque |
+|---|---|---|---|
+| Andar | Setas ou WASD | Analógico esquerdo ou direcional | Polegar esquerdo, em qualquer ponto da metade esquerda |
+| Carimbar | E ou Espaço | A ou X | Toque em qualquer ponto da metade direita |
+| Pausa | Esc ou P | Start | Botão no canto |
+| Tela cheia | F11 ou Alt+Enter | — | — |
+| Captura de tela | F2 | — | — |
+| Gravar vídeo (precisa do ffmpeg) | F3 | — | — |
 
-Teclado e controle funcionam ao mesmo tempo. Antes de cada minijogo, uma frase diz o que fazer.
+Todos os dispositivos funcionam ao mesmo tempo. Com o dedo, o gerente anda sempre na velocidade máxima e
+para quando o polegar sobe, e os menus têm um direcional, um **OK** e um **X** (voltar) na tela. Antes de
+cada minijogo, uma frase diz o que fazer.
 
 | | Minijogo | O que fazer |
 |---|---|---|

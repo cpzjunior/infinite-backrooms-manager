@@ -35,8 +35,16 @@ Click an animation to open the full video. The videos are silent.
 
 ## Requirements
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- Windows, Linux or macOS (MonoGame DesktopGL)
+The desktop game only needs the [.NET 10 SDK](https://dotnet.microsoft.com/download). The other
+versions are optional:
+
+| Version | Project | MonoGame | Install besides .NET |
+|---|---|---|---|
+| Desktop (Windows, Linux, macOS) | `src/InfiniteBackroomsManager` | DesktopGL 3.8.6.1 | Nothing |
+| Browser | `src/InfiniteBackroomsManager.Web` | WebGL2 3.8.7-preview.1 (a preview) | `wasm-tools` workload |
+| Android 9 or newer | `src/InfiniteBackroomsManager.Android` | Android 3.8.6.1 | `android` workload, Android SDK and a JDK |
+
+The commands are in [Build the browser and Android versions](docs/03-how-to/README.md#build-the-browser-and-android-versions).
 
 ## Run
 
@@ -50,16 +58,18 @@ fonts.
 
 ## How to play
 
-| | Keyboard | Gamepad |
-|---|---|---|
-| Walk | Arrows or WASD | Left stick or D-pad |
-| Stamp | E or Space | A or X |
-| Pause | Esc or P | Start |
-| Fullscreen | F11 or Alt+Enter | — |
-| Screenshot | F2 | — |
-| Record video (needs ffmpeg) | F3 | — |
+| | Keyboard | Gamepad | Touch |
+|---|---|---|---|
+| Walk | Arrows or WASD | Left stick or D-pad | Left thumb, anywhere on the left half |
+| Stamp | E or Space | A or X | Tap anywhere on the right half |
+| Pause | Esc or P | Start | Button in the corner |
+| Fullscreen | F11 or Alt+Enter | — | — |
+| Screenshot | F2 | — | — |
+| Record video (needs ffmpeg) | F3 | — | — |
 
-Keyboard and gamepad work at the same time. Before each minigame, one sentence says what to do.
+Every device works at the same time. With a finger, the manager always walks at full speed and stops when
+the thumb lifts, and the menus have a directional pad, an **OK** and an **X** (back) on the screen. Before
+each minigame, one sentence says what to do.
 
 | | Minigame | What to do |
 |---|---|---|

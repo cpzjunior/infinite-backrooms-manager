@@ -36,7 +36,7 @@ public sealed class OptionsScene : Scene
             Services.SetVisualEffects,
             OnOffText);
 
-        _menu = new Menu { Top = 126f, Width = 960f, RowHeight = 48f, TextScale = 0.85f, OnBack = GoBack }
+        _menu = new Menu { Top = 126f, Width = services.Input.UsingTouch ? TouchLayout.MenuRoom : 960f, RowHeight = 48f, TextScale = 0.85f, OnBack = GoBack }
             .Add(new ChoiceItem<Language>(
                 () => Text.Get("options.language"),
                 LanguageCatalog.All,
@@ -54,14 +54,19 @@ public sealed class OptionsScene : Scene
             .Add(new SliderItem(
                 () => Text.Get("options.sfxVolume"),
                 () => settings.SfxVolume,
-                value => Services.SetVolumes(settings.MasterVolume, settings.MusicVolume, value)))
-            .Add(new ChoiceItem<bool>(
+                value => Services.SetVolumes(settings.MasterVolume, settings.MusicVolume, value)));
+
+        if (services.Platform.HasWindow)
+        {
+            _menu.Add(new ChoiceItem<bool>(
                 () => Text.Get("options.display"),
                 OnOff,
                 () => settings.Fullscreen,
                 Services.SetFullscreen,
-                fullscreen => Text.Get(fullscreen ? "display.fullscreen" : "display.windowed")))
-            .Add(new ChoiceItem<ThemeId>(
+                fullscreen => Text.Get(fullscreen ? "display.fullscreen" : "display.windowed")));
+        }
+
+        _menu.Add(new ChoiceItem<ThemeId>(
                 () => Text.Get("options.theme"),
                 Enum.GetValues<ThemeId>(),
                 () => settings.Theme,
@@ -86,7 +91,7 @@ public sealed class OptionsScene : Scene
         _menu.Draw(renderer);
 
         ScreenDrawing.DrawFooter(renderer, ContextHelp(), 586f);
-        ScreenDrawing.DrawFooter(renderer, Text.Get("menu.hint"), 632f);
+        ScreenDrawing.DrawFooter(renderer, Services.Hint("menu.hint"), 632f);
     }
 
     /// <summary>Explains the highlighted row when it needs explaining; otherwise the controls.</summary>
@@ -97,7 +102,7 @@ public sealed class OptionsScene : Scene
             return Text.Get("options.visualEffects.help");
         }
 
-        return Text.Get("mini.controls");
+        return Services.Hint("mini.controls");
     }
 
     /// <summary>"On" or "Off" in the current language.</summary>

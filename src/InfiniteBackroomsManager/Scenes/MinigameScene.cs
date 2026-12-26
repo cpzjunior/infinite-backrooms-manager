@@ -1,9 +1,11 @@
 using System;
 using System.Globalization;
+using System.Linq;
 using InfiniteBackroomsManager.Audio;
 using InfiniteBackroomsManager.Core;
 using InfiniteBackroomsManager.Core.Events;
 using InfiniteBackroomsManager.Core.Shifts;
+using InfiniteBackroomsManager.Input;
 using InfiniteBackroomsManager.Rendering;
 using InfiniteBackroomsManager.UI;
 using Microsoft.Xna.Framework;
@@ -50,6 +52,7 @@ public sealed class MinigameScene : Scene
     private readonly Menu _pauseMenu;
     private Menu? _endMenu;
     private readonly MinigameArt _art = new();
+    private readonly TouchManager _fingers = new();
     private IDisposable? _subscription;
     private MinigamePhase _lastPhase = MinigamePhase.Finished;
     private int _lastCount;
@@ -107,13 +110,15 @@ public sealed class MinigameScene : Scene
             return;
         }
 
-        if (Input.Pause)
+        var isPausePressed = Input.Touches.Any(touch => touch.Started && TouchLayout.IsOnPause(touch.Position));
+        if (Input.Pause || isPausePressed)
         {
-            _paused = true;
-            _pauseMenu.Select(0);
-            Services.Audio.Play(SoundCue.MenuBack);
+            Pause();
             return;
         }
+
+        // Before the blink of stillness below, or a thumb that lands during it would not walk.
+        var fingers = _fingers.Read(Input.Touches);
 
         _effects.Update(dt);
         _freeze -= dt;
@@ -132,7 +137,7 @@ public sealed class MinigameScene : Scene
         }
 
 #endif
-        _shift.Update(dt, ReadCommand());
+        _shift.Update(dt, ReadCommand(fingers));
         NoticePhase();
         _art.Update(dt, _shift.Current);
     }
@@ -161,20 +166,39 @@ public sealed class MinigameScene : Scene
             DrawVerdict(renderer);
         }
 
+        if (Input.UsingTouch && !_paused && _shift.Phase != MinigamePhase.Verdict)
+        {
+            DrawTouchControls(renderer);
+        }
+
         if (_paused)
         {
             ScreenDrawing.Dim(renderer);
             renderer.DrawText(renderer.TitleFont, Text.Get("pause.title"), new Vector2(640f, 180f), Color.White, TextAlign.Center, 0.8f);
             _pauseMenu.Draw(renderer);
-            renderer.DrawText(renderer.UiFont, Text.Get("mini.controls"), new Vector2(640f, 600f), Color.White, TextAlign.Center, 0.65f);
+            renderer.DrawText(renderer.UiFont, Services.Hint("mini.controls"), new Vector2(640f, 600f), Color.White, TextAlign.Center, 0.65f);
 #if DEBUG
             renderer.DrawText(renderer.UiFont, Text.Get("debug.hint"), new Vector2(640f, 640f), Color.White * 0.6f, TextAlign.Center, 0.55f);
 #endif
         }
     }
 
-    /// <summary>Keyboard and gamepad at once: there are only two things to press.</summary>
-    private MinigameCommand ReadCommand()
+    /// <summary>Opens the pause menu, unless it is already open or the shift is over.</summary>
+    public void Pause()
+    {
+        if (_paused || _shift.Phase == MinigamePhase.Finished)
+        {
+            return;
+        }
+
+        _paused = true;
+        _pauseMenu.Select(0);
+        Services.Audio.Play(SoundCue.MenuBack);
+    }
+
+    /// <summary>Keyboard, gamepad and fingers at once: there are only two things to press.</summary>
+    /// <param name="fingers">What the thumbs want.</param>
+    private MinigameCommand ReadCommand(MinigameCommand fingers)
     {
         var right = Input.IsDown(Keys.Right) || Input.IsDown(Keys.D) || Input.IsDown(Buttons.DPadRight);
         var left = Input.IsDown(Keys.Left) || Input.IsDown(Keys.A) || Input.IsDown(Buttons.DPadLeft);
@@ -189,7 +213,12 @@ public sealed class MinigameScene : Scene
             direction = thumb;
         }
 
-        var stamp = Input.Pressed(Keys.E) || Input.Pressed(Keys.Space) || Input.Pressed(Buttons.A) || Input.Pressed(Buttons.X);
+        if (fingers.Direction != NVector2.Zero)
+        {
+            direction = fingers.Direction;
+        }
+
+        var stamp = Input.Pressed(Keys.E) || Input.Pressed(Keys.Space) || Input.Pressed(Buttons.A) || Input.Pressed(Buttons.X) || fingers.Stamp;
         return new MinigameCommand(direction, stamp);
     }
 
@@ -363,6 +392,34 @@ public sealed class MinigameScene : Scene
         }
     }
 
+    /// <summary>
+    /// The stick and the stamp, faint: they only remind which thumb does what, and the room below
+    /// them matters more. They almost vanish when the manager walks under them.
+    /// </summary>
+    private void DrawTouchControls(Renderer renderer)
+    {
+        var manager = _art.ToScreen(_shift.Current.Position);
+        float Opacity(Vector2 center) => Vector2.Distance(center, manager) < TouchStick.Radius + 70f ? 0.12f : 0.5f;
+
+        var stick = _fingers.Stick;
+        var center = stick.IsHeld ? stick.Center : TouchLayout.StickHome;
+        var opacity = Opacity(center);
+        renderer.DrawRing(center, TouchStick.Radius, 4f, Paper * opacity);
+        renderer.FillCircle(center, TouchStick.Radius, Ink * (opacity * 0.5f));
+        renderer.FillCircle(stick.IsHeld ? stick.Finger : center, 26f, Paper * opacity);
+
+        // The ring closes as the arm comes back up: full means ready.
+        center = TouchLayout.Stamp;
+        opacity = Opacity(center);
+        var ready = _shift.Current.StampReadiness;
+        renderer.FillCircle(center, TouchLayout.StampRadius, Ink * (opacity * 0.5f));
+        renderer.FillCircle(center, TouchLayout.StampRadius * ready, Red * (opacity * (ready >= 1f ? 0.7f : 0.3f)));
+        renderer.DrawRing(center, TouchLayout.StampRadius, 4f, Paper * opacity);
+        renderer.FillCircle(center + new Vector2(0f, -24f), 13f, Paper * opacity);
+        renderer.FillRect(center.X - 6f, center.Y - 14f, 12f, 26f, Paper * opacity);
+        renderer.FillRect(center.X - 28f, center.Y + 12f, 56f, 16f, Paper * opacity);
+    }
+
     private void DrawHud(Renderer renderer)
     {
         var theme = renderer.Theme;
@@ -419,10 +476,20 @@ public sealed class MinigameScene : Scene
             }
         }
 
-        renderer.DrawText(renderer.UiFont, Text.Get("mini.warnings"), new Vector2(1256f, 8f), theme.TextDim, TextAlign.Right, 0.5f);
+        // With a finger, the pause button takes the corner.
+        var right = 1256f;
+        if (Input.UsingTouch)
+        {
+            right = 1190f;
+            renderer.FillCircle(TouchLayout.Pause, TouchLayout.PauseRadius, theme.Line);
+            renderer.FillRect(TouchLayout.Pause.X - 10f, TouchLayout.Pause.Y - 10f, 7f, 20f, theme.Text);
+            renderer.FillRect(TouchLayout.Pause.X + 3f, TouchLayout.Pause.Y - 10f, 7f, 20f, theme.Text);
+        }
+
+        renderer.DrawText(renderer.UiFont, Text.Get("mini.warnings"), new Vector2(right, 8f), theme.TextDim, TextAlign.Right, 0.5f);
         for (var i = 0; i < MinigameShift.MaxWarnings; i++)
         {
-            var center = new Vector2(1180f + i * 32f, 46f);
+            var center = new Vector2(right - 76f + i * 32f, 46f);
             renderer.FillCircle(center, 12f, theme.Line);
             if (i < _shift.Warnings)
             {
@@ -445,7 +512,7 @@ public sealed class MinigameScene : Scene
         renderer.FillRect(0f, 525f, 1280f, 5f, renderer.Theme.Accent);
         renderer.DrawTextCentered(renderer.TitleFont, Text.Get($"mini.{id}"), new Vector2(640f, 250f), Minigames.IsBoss(id) ? BossColor : new Color(255, 214, 84), 0.9f);
         renderer.DrawTextCentered(renderer.UiFont, Text.Get($"mini.{id}.help"), new Vector2(640f, 325f), Color.White, HelpScale);
-        renderer.DrawTextCentered(renderer.UiFont, Text.Get("mini.controls"), new Vector2(640f, 372f), new Color(190, 180, 150), 0.6f);
+        renderer.DrawTextCentered(renderer.UiFont, Services.Hint("mini.controls"), new Vector2(640f, 372f), new Color(190, 180, 150), 0.6f);
 
         // Each number lands with a bounce.
         var number = (int)MathF.Ceiling(_shift.PhaseLeft);

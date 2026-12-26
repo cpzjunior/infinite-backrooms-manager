@@ -24,7 +24,8 @@ MonoGame is the web framework: useful, replaceable and kept outside.
 | `Core/Events` | The event bus | Only .NET |
 | `Scenes/` | One class per screen; connects everything | All |
 | `Rendering/` | Primitives, art, darkness, capture | Core, MonoGame |
-| `Input/`, `Audio/` | Keyboard and gamepad; synthesizer | Core, MonoGame |
+| `Input/`, `Audio/` | Keyboard, gamepad and touch; synthesizer | Core, MonoGame |
+| `Platform/` | What changes between desktop, browser and Android | MonoGame |
 | `UI/`, `Localization/`, `Settings/` | Menus, texts, saved preferences | Core |
 
 What this buys: the tests never open a window, and bots play hundreds of games per second to measure the
@@ -38,7 +39,7 @@ difficulty ([chapter 4](../04-shifts-and-balance/README.md#difficulty-measured-b
 | State machine | `SceneManager`, `MinigameShift`, `DemonGame` | One screen, one phase, one gaze at a time |
 | Template method | `Minigame.Update` | The order never changes; each minigame only fills in the steps |
 | Observer | `Core/Events/EventBus.cs` | The minigame says "hit"; sound and shake react |
-| Command | `MinigameCommand` | Keyboard, gamepad and bot ask in the same way |
+| Command | `MinigameCommand` | Keyboard, gamepad, thumbs and bot ask in the same way |
 | Data over code | `ShiftCatalog` | A new shift is a new entry, not a new `if` |
 
 ### Events, in practice
@@ -52,6 +53,31 @@ case MinigameMoment.StampHit:
 
 The minigame published `MinigameHappened` without knowing that sound exists. The scene subscribes in `Enter` and
 disposes in `Exit`; forgetting the second half would keep dead screens reacting forever.
+
+## One game, several platforms
+
+`Platform/IGamePlatform.cs` lists everything that changes between systems: where the saves go,
+whether the game can quit, whether it runs in a window, whether a finger is the usual control.
+Scenes ask it questions ("can I quit?") and never check which system they run on.
+
+| Project | Platform class | Saves | Left out |
+|---|---|---|---|
+| `src/InfiniteBackroomsManager` | `DesktopPlatform` | Files | — |
+| `src/InfiniteBackroomsManager.Web` | `WebPlatform` | The browser's `localStorage` | Captures, "Quit" |
+| `src/InfiniteBackroomsManager.Android` | `AndroidPlatform` | Files of the app | Captures, window options |
+
+The web and Android projects include the source files of the desktop project, instead of
+referencing a library, because each one compiles against a different MonoGame package.
+
+Touch follows the same idea: `TouchStick` turns a finger into a direction and knows nothing about the
+backrooms, `TouchLayout` says where everything is for both the drawing and the input, and `TouchManager`
+turns two thumbs into the same `MinigameCommand` that the keyboard gives. Three decisions matter:
+
+- **No target to hit.** The stick is born wherever the left thumb lands and the whole right half is the
+  stamp, black bars included. The eyes stay on the room.
+- **Any push means full speed.** The minigames were balanced for a manager who walks or stops, and a thumb
+  halfway would lose to the dark without knowing why.
+- **The drawings are faint.** They almost vanish when the manager walks under them.
 
 ## Coordinate systems
 

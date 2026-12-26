@@ -25,7 +25,11 @@ var texts = new (string Key, string En, string Pt, string Es, string It, string 
     ("menu.quickShift", "Quick shift", "Turno rápido", "Turno rápido", "Turno veloce", "Schnelle Schicht"),
     ("menu.options", "Options", "Opções", "Opciones", "Opzioni", "Optionen"),
     ("menu.quit", "Quit", "Sair", "Salir", "Esci", "Beenden"),
+    ("quit.confirm", "Quit the game?", "Sair do jogo?", "¿Salir del juego?", "Uscire dal gioco?", "Spiel beenden?"),
+    ("quit.yes", "Yes, quit", "Sim, sair", "Sí, salir", "Sì, esci", "Ja, beenden"),
+    ("quit.no", "Cancel", "Cancelar", "Cancelar", "Annulla", "Abbrechen"),
     ("menu.hint", "Arrows: navigate  ·  Enter: select  ·  Esc: back", "Setas: navegar  ·  Enter: escolher  ·  Esc: voltar", "Flechas: navegar  ·  Enter: elegir  ·  Esc: volver", "Frecce: naviga  ·  Invio: scegli  ·  Esc: indietro", "Pfeile: wählen  ·  Enter: bestätigen  ·  Esc: zurück"),
+    ("menu.hint.touch", "Tap: select  ·  Tap again or OK: confirm", "Toque: selecionar  ·  Toque de novo ou OK: confirmar", "Toque: seleccionar  ·  Otro toque u OK: confirmar", "Tocco: seleziona  ·  Altro tocco o OK: conferma", "Tippen: auswählen  ·  Nochmal oder OK: bestätigen"),
 
     // Options.
     ("options.title", "Options", "Opções", "Opciones", "Opzioni", "Optionen"),
@@ -125,6 +129,7 @@ var texts = new (string Key, string En, string Pt, string Es, string It, string 
     ("mini.word.11", "QUESTIONS?", "DÚVIDAS?", "¿DUDAS?", "DOMANDE?", "FRAGEN?"),
     ("mini.next", "Next shift", "Próximo expediente", "Siguiente jornada", "Prossimo turno", "Nächste Schicht"),
     ("mini.controls", "Walk: arrows or WASD  ·  Stamp: E or Space", "Andar: setas ou WASD  ·  Carimbar: E ou Espaço", "Andar: flechas o WASD  ·  Sellar: E o Espacio", "Cammina: frecce o WASD  ·  Timbra: E o Spazio", "Gehen: Pfeile oder WASD  ·  Stempeln: E oder Leertaste"),
+    ("mini.controls.touch", "Walk: left thumb  ·  Stamp: tap the right side", "Andar: polegar esquerdo  ·  Carimbar: toque no lado direito", "Andar: pulgar izquierdo  ·  Sellar: toca el lado derecho", "Cammina: pollice sinistro  ·  Timbra: tocca il lato destro", "Gehen: linker Daumen  ·  Stempeln: rechte Seite antippen"),
     ("mini.run", "RUN!", "CORRA!", "¡CORRE!", "CORRI!", "LAUF!"),
     ("mini.warnings", "Warnings", "Advertências", "Advertencias", "Richiami", "Verwarnungen"),
     ("mini.lost", "WARNING!", "ADVERTÊNCIA!", "¡ADVERTENCIA!", "RICHIAMO!", "VERWARNUNG!"),

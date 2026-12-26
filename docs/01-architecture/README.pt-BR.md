@@ -24,7 +24,8 @@ MonoGame é o framework web. Útil, substituível e mantido do lado de fora.
 | `Core/Events` | O canal de eventos | Só .NET |
 | `Scenes/` | Uma classe por tela; conecta tudo | Tudo |
 | `Rendering/` | Primitivas, arte, escuridão, captura | Core, MonoGame |
-| `Input/`, `Audio/` | Teclado e controle; sintetizador | Core, MonoGame |
+| `Input/`, `Audio/` | Teclado, controle e toque; sintetizador | Core, MonoGame |
+| `Platform/` | O que muda entre desktop, navegador e Android | MonoGame |
 | `UI/`, `Localization/`, `Settings/` | Menus, textos, preferências salvas | Core |
 
 O que se ganha: os testes nunca abrem uma janela, e robôs jogam centenas de partidas por segundo para medir a
@@ -38,7 +39,7 @@ dificuldade ([capítulo 4](../04-shifts-and-balance/README.pt-BR.md#dificuldade-
 | Máquina de estados | `SceneManager`, `MinigameShift`, `DemonGame` | Uma tela, uma fase, um olhar por vez |
 | Template method | `Minigame.Update` | A ordem é sempre a mesma; cada minijogo só preenche os passos |
 | Observer | `Core/Events/EventBus.cs` | O minijogo diz "acertou"; som e tremor reagem |
-| Command | `MinigameCommand` | Teclado, controle e robô pedem do mesmo jeito |
+| Command | `MinigameCommand` | Teclado, controle, polegares e robô pedem do mesmo jeito |
 | Dados em vez de código | `ShiftCatalog` | Um expediente novo é uma entrada nova, não um `if` novo |
 
 ### Eventos, na prática
@@ -52,6 +53,31 @@ case MinigameMoment.StampHit:
 
 O minijogo publicou `MinigameHappened` sem saber que existe som. A cena assina em `Enter` e descarta em `Exit`;
 esquecer a segunda metade deixaria telas mortas reagindo para sempre.
+
+## Um jogo, várias plataformas
+
+`Platform/IGamePlatform.cs` lista tudo o que muda entre os sistemas: onde ficam os saves, se o
+jogo pode fechar, se ele roda em uma janela, se o dedo é o controle habitual. As cenas fazem
+perguntas ("posso sair?") e nunca verificam em que sistema estão.
+
+| Projeto | Classe de plataforma | Saves | Fica de fora |
+|---|---|---|---|
+| `src/InfiniteBackroomsManager` | `DesktopPlatform` | Arquivos | — |
+| `src/InfiniteBackroomsManager.Web` | `WebPlatform` | `localStorage` do navegador | Capturas, "Sair" |
+| `src/InfiniteBackroomsManager.Android` | `AndroidPlatform` | Arquivos do aplicativo | Capturas, opções de janela |
+
+Os projetos web e Android incluem os arquivos do projeto de desktop, em vez de referenciar uma
+biblioteca, porque cada um compila com um pacote diferente do MonoGame.
+
+O toque segue a mesma ideia: `TouchStick` transforma um dedo em direção e não sabe nada das backrooms,
+`TouchLayout` diz onde fica cada coisa, tanto para o desenho quanto para a entrada, e `TouchManager`
+transforma dois polegares no mesmo `MinigameCommand` que o teclado gera. Três decisões importam:
+
+- **Não há alvo para acertar.** O direcional nasce onde o polegar esquerdo encosta e a metade direita
+  inteira é o carimbo, inclusive as barras pretas. Os olhos ficam na sala.
+- **Qualquer empurrão é velocidade máxima.** Os minijogos foram equilibrados para um gerente que anda ou
+  para, e um polegar no meio do caminho perderia para a escuridão sem saber por quê.
+- **Os desenhos são discretos.** Eles quase somem quando o gerente passa por baixo.
 
 ## Sistemas de coordenadas
 

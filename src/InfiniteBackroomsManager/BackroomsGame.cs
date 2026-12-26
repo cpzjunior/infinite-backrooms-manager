@@ -7,6 +7,7 @@ using InfiniteBackroomsManager.Audio;
 using InfiniteBackroomsManager.Core.Shifts;
 using InfiniteBackroomsManager.Input;
 using InfiniteBackroomsManager.Localization;
+using InfiniteBackroomsManager.Platform;
 using InfiniteBackroomsManager.Rendering;
 using InfiniteBackroomsManager.Scenes;
 using InfiniteBackroomsManager.Settings;
@@ -25,9 +26,8 @@ public sealed class BackroomsGame : Game
 {
     private readonly GraphicsDeviceManager _graphics;
     private readonly InputState _input = new();
-    private readonly VideoRecorder _recorder = new(GameInfo.VirtualWidth, GameInfo.VirtualHeight, FramesPerSecond);
-    private readonly string _screenshotFolder = CaptureFiles.ScreenshotFolder();
-    private readonly string _videoFolder = CaptureFiles.VideoFolder();
+    private readonly IGamePlatform _platform;
+    private readonly IFrameCapture? _capture;
     private GameServices _services = null!;
     private SceneManager _scenes = null!;
     private Renderer _renderer = null!;
@@ -55,14 +55,13 @@ public sealed class BackroomsGame : Game
     private const float ToastFadeSeconds = 0.5f;
 
     /// <summary>Configures the window and the game loop. No graphics resources exist yet.</summary>
-    public BackroomsGame()
+    /// <param name="platform">What this system can do.</param>
+    public BackroomsGame(IGamePlatform platform)
     {
-        _graphics = new GraphicsDeviceManager(this)
-        {
-            PreferredBackBufferWidth = GameInfo.VirtualWidth,
-            PreferredBackBufferHeight = GameInfo.VirtualHeight,
-            SynchronizeWithVerticalRetrace = true,
-        };
+        _platform = platform;
+        _capture = platform.CreateCapture(GameInfo.VirtualWidth, GameInfo.VirtualHeight, FramesPerSecond);
+        _graphics = new GraphicsDeviceManager(this) { SynchronizeWithVerticalRetrace = true };
+        platform.SetUpScreen(_graphics);
 
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
@@ -72,16 +71,18 @@ public sealed class BackroomsGame : Game
         TargetElapsedTime = TimeSpan.FromSeconds(1d / FramesPerSecond);
 
         Window.Title = GameInfo.WindowTitle;
-        Window.AllowUserResizing = true;
-        Window.ClientSizeChanged += OnClientSizeChanged;
-        Window.TextInput += (_, e) => _input.EnqueueTypedCharacter(e.Character);
+        if (platform.HasWindow)
+        {
+            Window.AllowUserResizing = true;
+            Window.ClientSizeChanged += OnClientSizeChanged;
+        }
     }
 
     /// <summary>Switches between a window and borderless fullscreen.</summary>
     /// <param name="fullscreen">True for fullscreen.</param>
     public void SetFullscreen(bool fullscreen)
     {
-        if (_graphics.IsFullScreen == fullscreen)
+        if (!_platform.HasWindow || _graphics.IsFullScreen == fullscreen)
         {
             return;
         }
@@ -112,13 +113,14 @@ public sealed class BackroomsGame : Game
     /// <summary>Loads settings, translations, sounds and fonts, then shows the first scene.</summary>
     protected override void LoadContent()
     {
-        var saves = SaveFolder.Find();
+        var saves = _platform.OpenSaves();
         var settingsStore = new JsonFileStore<GameSettings>(
-            saves.PathOf("settings.json"),
+            saves,
+            "settings.json",
             settings => settings.Sanitize(LanguageCatalog.Codes));
         var settings = settingsStore.Load();
 
-        var careerStore = new JsonFileStore<CareerProgress>(saves.PathOf("career.json"), career => career.Sanitize());
+        var careerStore = new JsonFileStore<CareerProgress>(saves, "career.json", career => career.Sanitize());
         var career = careerStore.Load();
 
         var initialLanguage = settings.Language ?? LanguageCatalog.FromCulture(CultureInfo.CurrentUICulture).Code;
@@ -133,7 +135,7 @@ public sealed class BackroomsGame : Game
 
         _renderer = new Renderer(GraphicsDevice, Content, GameInfo.VirtualWidth, GameInfo.VirtualHeight, ThemeCatalog.Get(settings.Theme));
         _scenes = new SceneManager();
-        _services = new GameServices(this, settings, settingsStore, career, careerStore, localizer, _audio, _music, _renderer, _input, _scenes);
+        _services = new GameServices(this, _platform, settings, settingsStore, career, careerStore, localizer, _audio, _music, _renderer, _input, _scenes);
 
         if (settings.Fullscreen)
         {
@@ -156,11 +158,25 @@ public sealed class BackroomsGame : Game
     protected override void UnloadContent()
     {
         // First, so a recording in progress is finished while the renderer still exists.
-        _recorder.Dispose();
+        _capture?.Dispose();
         _renderer.Dispose();
         _music.Dispose();
         _audio.Dispose();
         base.UnloadContent();
+    }
+
+    /// <summary>The game lost focus: a phone call, another tab, another window.</summary>
+    /// <param name="sender">Unused.</param>
+    /// <param name="args">Unused.</param>
+    protected override void OnDeactivated(object sender, EventArgs args)
+    {
+        base.OnDeactivated(sender, args);
+
+        // It can happen while the game is still loading.
+        if (_platform.PausesInBackground && _scenes?.Current is MinigameScene shift)
+        {
+            shift.Pause();
+        }
     }
 
     /// <summary>One logic step: read input, update the scene and the music.</summary>
@@ -170,20 +186,20 @@ public sealed class BackroomsGame : Game
         var deltaSeconds = (float)gameTime.ElapsedGameTime.TotalSeconds;
         _input.Update(IsActive, _renderer.ScreenToVirtual);
 
-        if (_input.FullscreenToggle)
+        if (_platform.HasWindow && _input.FullscreenToggle)
         {
             _services.SetFullscreen(!_services.Settings.Fullscreen);
         }
 
         // The frame is only complete after Draw, so the screenshot is taken there.
-        if (_input.Screenshot)
+        if (_capture is not null && _input.Screenshot)
         {
             _screenshotRequested = true;
         }
 
-        if (_input.ToggleRecording)
+        if (_capture is not null && _input.ToggleRecording)
         {
-            ToggleRecording();
+            ToggleRecording(_capture);
         }
 
         _toastSeconds = MathF.Max(0f, _toastSeconds - deltaSeconds);
@@ -200,21 +216,20 @@ public sealed class BackroomsGame : Game
         _scenes.Draw(_renderer);
         _renderer.EndFrame();
 
-        if (_screenshotRequested)
+        if (_screenshotRequested && _capture is not null)
         {
             _screenshotRequested = false;
-            var path = Screenshot.Save(_renderer, _screenshotFolder);
-            ShowToast(path is null
-                ? _services.Localizer.Get("capture.failed")
-                : _services.Localizer.Get("capture.screenshotSaved"));
+            ShowToast(_services.Localizer.Get(_capture.SaveScreenshot(_renderer)
+                ? "capture.screenshotSaved"
+                : "capture.failed"));
         }
 
-        if (_recorder.IsRecording)
+        if (_capture is { IsRecording: true })
         {
-            if (_recorder.WriteFrame(_renderer))
+            if (_capture.WriteFrame(_renderer))
             {
                 // Blinks once per second of video.
-                _renderer.DrawRecordingIndicator(_recorder.Elapsed.TotalSeconds % 1d < 0.5d);
+                _renderer.DrawRecordingIndicator(_capture.Elapsed.TotalSeconds % 1d < 0.5d);
             }
             else
             {
@@ -232,19 +247,20 @@ public sealed class BackroomsGame : Game
     }
 
     /// <summary>Starts or stops the video recording (F3).</summary>
-    private void ToggleRecording()
+    /// <param name="capture">Capture of this platform.</param>
+    private void ToggleRecording(IFrameCapture capture)
     {
         var text = _services.Localizer;
 
-        if (_recorder.IsRecording)
+        if (capture.IsRecording)
         {
-            var saved = _recorder.Stop();
+            var saved = capture.StopRecording();
             InactiveSleepTime = DefaultInactiveSleepTime;
             ShowToast(text.Get(saved ? "capture.videoSaved" : "capture.failed"));
             return;
         }
 
-        switch (_recorder.TryStart(_videoFolder))
+        switch (capture.TryStartRecording())
         {
             case RecordingStart.Started:
                 // MonoGame sleeps between frames while the window is in the background, which would

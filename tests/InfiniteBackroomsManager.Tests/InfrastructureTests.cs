@@ -147,8 +147,8 @@ public class LocalizationTests
             {
                 var (lines, limit) = key switch
                 {
-                    _ when key.StartsWith("shift.") && key.EndsWith(".help") => (Lines(text, CareerScene.CardTextWidth, 0.65f), 3),
-                    "career.stars" => (Lines(text, CareerScene.CardTextWidth, 0.55f), 2),
+                    _ when key.StartsWith("shift.") && key.EndsWith(".help") => (Lines(text, CareerScene.TouchCardTextWidth, 0.65f), 3),
+                    "career.stars" => (Lines(text, CareerScene.TouchCardTextWidth, 0.55f), 2),
                     _ when key.StartsWith("mini.end.") => (Lines(text, 700f, 0.65f), 2),
                     _ => (0, 0),
                 };
@@ -173,6 +173,10 @@ public class LocalizationTests
 
             // The menu leaves 24 pixels on each side; the stars start 300 pixels from the center.
             ("shift.", "", CareerScene.RowTextScale, CareerScene.RowWidth - 48f - 90f),
+            ("shift.", "", CareerScene.TouchRowTextScale, CareerScene.TouchRowWidth - 48f),
+            ("shift.", "", CareerScene.TouchCardTitleScale, CareerScene.TouchCardTextWidth),
+            ("career.reset", "", CareerScene.TouchRowTextScale, CareerScene.TouchRowWidth - 48f),
+            ("quit.confirm", "", 1f, 760f),
         };
         foreach (var language in LanguageCatalog.All)
         {
@@ -203,8 +207,10 @@ public class JsonFileStoreTests : IDisposable
 
     private string FilePath(string name) => Path.Combine(_directory, name);
 
+    private FileSaves Storage() => new(new SaveFolder(_directory, IsTemporary: false));
+
     private JsonFileStore<GameSettings> SettingsStore() =>
-        new(FilePath("settings.json"), settings => settings.Sanitize(LanguageCatalog.Codes));
+        new(Storage(), "settings.json", settings => settings.Sanitize(LanguageCatalog.Codes));
 
     public void Dispose()
     {
@@ -280,7 +286,7 @@ public class JsonFileStoreTests : IDisposable
     [Fact]
     public void Career_round_trip()
     {
-        var store = new JsonFileStore<CareerProgress>(FilePath("career.json"), career => career.Sanitize());
+        var store = new JsonFileStore<CareerProgress>(Storage(), "career.json", career => career.Sanitize());
         var career = new CareerProgress();
         career.Record(ShiftId.FirstDay, 2);
         store.Save(career);
@@ -341,7 +347,7 @@ public class SaveFolderTests : IDisposable
     public void Without_any_place_saves_are_temporary_but_still_work()
     {
         var folder = SaveFolder.Choose(new[] { () => string.Empty }, Place("temporary"));
-        var store = new JsonFileStore<GameSettings>(folder.PathOf("settings.json"));
+        var store = new JsonFileStore<GameSettings>(new FileSaves(folder), "settings.json");
 
         store.Save(new GameSettings { MusicVolume = 10 });
 

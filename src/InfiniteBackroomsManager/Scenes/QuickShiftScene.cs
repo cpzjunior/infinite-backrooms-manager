@@ -28,7 +28,7 @@ public sealed class QuickShiftScene : Scene
     {
         _back = back;
         var quick = services.Settings.QuickShift;
-        _menu = new Menu { Top = 150f, Width = 960f, RowHeight = 60f, TextScale = 0.85f, OnBack = GoBack }
+        _menu = new Menu { Top = 150f, Width = services.Input.UsingTouch ? TouchLayout.MenuRoom : 960f, RowHeight = 60f, TextScale = 0.85f, OnBack = GoBack }
             .Add(new ChoiceItem<MinigameId?>(() => Text.Get("quick.minigame"), Choices, () => quick.Minigame, value => Change(() => quick.Minigame = value), MinigameName))
             .Add(new SliderItem(() => Text.Get("quick.count"), () => quick.Count, value => Change(() => quick.Count = value), 1, 1, QuickShiftSettings.MaxCount, value => quick.Minigame is null ? value.ToString(Text.Culture) : "-"))
             .Add(new ChoiceItem<bool>(() => Text.Get("quick.level"), OnOff, () => quick.IsHard, value => Change(() => quick.IsHard = value), isHard => Text.Get(isHard ? "quick.level.hard" : "quick.level.normal")))
@@ -52,7 +52,7 @@ public sealed class QuickShiftScene : Scene
         ScreenDrawing.DrawTitle(renderer, Text.Get("quick.title"), 36f);
         _menu.Draw(renderer);
         renderer.DrawWrapped(renderer.UiFont, Help(), 640f, 540f, 1000f, renderer.Theme.TextDim, 0.65f);
-        ScreenDrawing.DrawFooter(renderer, Text.Get("menu.hint"), 640f);
+        ScreenDrawing.DrawFooter(renderer, Services.Hint("menu.hint"), 640f);
     }
 
     private string Help() => _menu.SelectedIndex switch
